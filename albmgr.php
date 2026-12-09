@@ -8,7 +8,7 @@
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * albmgr.php
- * @since  1.6.29
+ * @since  1.6.40
  */
 
 define('IN_COPPERMINE', true);
@@ -16,7 +16,7 @@ define('ALBMGR_PHP', true);
 require 'include/init.inc.php';
 
 set_js_var('lang_edit', $lang_common['edit']);
-js_include('js/jquery.sort.js');
+js_include('js/sort.js');
 js_include('js/albmgr.js');
 
 if (!(GALLERY_ADMIN_MODE || USER_ADMIN_MODE)) {

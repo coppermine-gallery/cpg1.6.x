@@ -4,11 +4,11 @@
  *
  * v1.0 originally written by Gregory Demar
  *
- * @copyright  Copyright (c) 2003-2023 Coppermine Dev Team
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * usermgr.php
- * @since  1.6.26
+ * @since  1.6.40
  */
 
 define('IN_COPPERMINE', true);
@@ -208,9 +208,7 @@ function list_users($search = '')
     $lb .= '</span>' . $LINEBREAK;
 
 echo <<<EOT
-<script type="text/javascript" language="javascript">
-<!--
-
+<script type="module">
 function selectaction(d,box) {
 // check if an action has been selected
   var action = document.editForm.action.value;
@@ -274,11 +272,10 @@ function selectaction(d,box) {
     break;
   }
 }
-addonload("show_section('album_listbox_wrapper')");
-addonload("show_section('checkAll')");
-addonload("show_section('checkAll2')");
-addonload("show_section('action')");
--->
+show_section('album_listbox_wrapper');
+show_section('checkAll');
+show_section('checkAll2');
+show_section('action');
 </script>
 EOT;
 

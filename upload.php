@@ -1,18 +1,15 @@
 <?php
-/**************************
-  Coppermine Photo Gallery
- **************************
-  Copyright (c) 2003-2016 Coppermine Dev Team
-  v1.0 originally written by Gregory Demar
-
-  This program is free software; you can redistribute it and/or modify
-  it under the terms of the GNU General Public License version 3
-  as published by the Free Software Foundation.
-
- ************************************
-  Coppermine version: 1.6.03
-  $HeadURL$
- ************************************/
+/**
+ * Coppermine Photo Gallery
+ *
+ * v1.0 originally written by Gregory Demar
+ *
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
+ * @license	   GNU General Public License version 3 or later; see LICENSE
+ *
+ * upload.php
+ * @since  1.6.40
+ */
 
 // Confirm we are in Coppermine and set the language blocks.
 define('IN_COPPERMINE', true);
@@ -21,8 +18,8 @@ define('DB_INPUT_PHP', true);
 define('ADMIN_PHP', true);
 
 // Call basic functions, etc.
-require('include/init.inc.php');
-require('include/picmgmt.inc.php');
+require 'include/init.inc.php';
+require 'include/picmgmt.inc.php';
 
 // Check to see if user can upload pictures.  Quit with an error if user cannot.
 if (!USER_CAN_UPLOAD_PICTURES && !USER_CAN_CREATE_ALBUMS) {
@@ -85,7 +82,7 @@ if (!in_array($upload_form, array_keys($upload_choices))) {
     unset($USER['upload_method']);
 }
 
-js_include('js/upload.js');
+//js_include('js/upload.js');
 
 //___________________________________Function Block_______________________________________
 
@@ -417,22 +414,19 @@ if (!$superCage->post->keyExists('process') && !$superCage->post->keyExists('plu
 		echo '</div>';
 	}
 
-	$upload_help = cpg_display_help('f=empty.htm&amp;h=lang_upload_php[title]&amp;t=lang_tmp_upload',470,245);
-
-    $upload_table_header = <<<EOT
-    <table border="0" cellspacing="0" cellpadding="0" width="100%">
-        <tr>
-            <td>
-                {$icon_array['upload']}{$lang_upload_php['title']} {$upload_help}
-            </td>
-            <td style="text-align:right">
-                <span id="upload_method_selector">
-                    {$upload_select}
-                </span>
-            </td>
-        </tr>
-    </table>
+	$btm_script = <<<EOT
+	<script>
+    \$_.ae(\$_.id('uploadMethod'),'change',e=>{
+        let param = 'method=' + e.target.value;
+        const asel = \$_.qs("select[name='h5u_album']") || \$_.qs("select[name='album']");
+        const alb = asel.value;
+        if (alb) param += '&album=' + alb;
+        window.location.href = 'upload.php?' + param;
+    });
+    </script>
 EOT;
+
+	$template_footer = $btm_script . $template_footer;
 
     pagefooter();
 

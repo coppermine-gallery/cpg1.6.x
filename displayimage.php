@@ -4,11 +4,11 @@
  *
  * v1.0 originally written by Gregory Demar
  *
- * @copyright  Copyright (c) 2003-2021 Coppermine Dev Team
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * displayimage.php
- * @since  1.6.15
+ * @since  1.6.40
  */
 
 define('IN_COPPERMINE', true);
@@ -16,7 +16,7 @@ define('DISPLAYIMAGE_PHP', true);
 define('SMILIES_PHP', true);
 define('INDEX_PHP', true);
 
-require('include/init.inc.php');
+require 'include/init.inc.php';
 
 if (!USER_ID && ($CONFIG['allow_unlogged_access'] <= 1)) {
 
@@ -397,7 +397,7 @@ if ($superCage->get->keyExists('msg_id')) {
 
 /** if slideshow is has a key or ajax_show has a key then run jquery.slideshow.js */
 if ($superCage->get->keyExists('slideshow') || $superCage->get->keyExists('ajax_show')) {
-    js_include('js/jquery.slideshow.js');
+    js_include('js/slideshow.js');
 }
 
 /** If we have film_strip key in GET then it means this is an ajax call for filmstrip */

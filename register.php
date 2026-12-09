@@ -4,18 +4,18 @@
  *
  * v1.0 originally written by Gregory Demar
  *
- * @copyright  Copyright (c) 2003-2021 Coppermine Dev Team
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * register.php
- * @since  1.6.20
+ * @since  1.6.40
  */
 
 define('IN_COPPERMINE', true);
 define('REGISTER_PHP', true);
 
-require('include/init.inc.php');
-require('include/mailer.inc.php');
+require 'include/init.inc.php';
+require 'include/mailer.inc.php';
 
 if (!$CONFIG['allow_user_registration']) {
     cpg_die(ERROR, $lang_errors['access_denied'], __FILE__, __LINE__);
@@ -114,13 +114,14 @@ EOT;
     $inline_disclaimer = str_replace('{SITE_NAME}', $CONFIG['gallery_name'], $lang_register_php['disclaimer']);
 
     $form_data = array(
-        array('label', $lang_register_php['required_info']),
-        array('input', 'username', $icon_array['username'] . $lang_register_php['username'], 25),
-        !empty($CONFIG['global_registration_pw']) ? array('password', 'global_registration_pw', $icon_array['password'] . $lang_register_php['global_registration_pw'], 25) : '',
-        array('password', 'password', $icon_array['password'] . $lang_register_php['password']),
-        array('password', 'password_verification', $icon_array['password'] . $lang_register_php['password_again']),
-        array('input', 'email', $icon_array['email'] . $lang_register_php['email'], 255),
-        array('label', $lang_register_php['optional_info'])
+        array('label',			$lang_register_php['required_info']																				),
+        array('input',			'username',						$icon_array['username'] . $lang_register_php['username'],						25, 	true),
+        !empty($CONFIG['global_registration_pw']) ?
+        array('password',		'global_registration_pw',		$icon_array['password'] . $lang_register_php['global_registration_pw'],			25, 	true) : '',
+        array('password',		'password',						$icon_array['password'] . $lang_register_php['password'],						25, 	true),
+        array('password',		'password_verification',		$icon_array['password'] . $lang_register_php['password_again'],					25, 	true),
+        array('email',			'email',						$icon_array['email'] . $lang_register_php['email'],								255,	true),
+        array('label',			 $lang_register_php['optional_info']																			)
     );
     $optional_data = 0;
     if ($CONFIG['user_profile1_name'] != '') {
@@ -190,6 +191,7 @@ EOT;
 EOT;
             break;
 
+		case 'email':
         case 'input':
 
             if ($superCage->post->keyExists($element[1])) {
@@ -211,14 +213,15 @@ EOT;
             }
 
             if ($element[2]) {
-
+				$ityp = $element[0]=='email'?'email':'text';
+				$reqd = $element[4] ? ' required' : '';
                 echo <<< EOT
     <tr>
         <td width="40%" class="{$row_style}">
             {$element[2]}
         </td>
         <td width="60%" class="{$row_style}" valign="top">
-            <input type="text" style="width: 100%" name="{$element[1]}" id="{$element[1]}" maxlength="{$element[3]}" value="$value" class="textinput" />
+            <input type="{$ityp}" style="width: 100%" name="{$element[1]}" id="{$element[1]}" maxlength="{$element[3]}" value="$value" class="textinput"{$reqd}>
             {$warning1}
             {$warning2}
         </td>
@@ -346,14 +349,14 @@ EOT;
             } else {
                 $warning2 = '';
             }
-
+			$reqd = $element[4] ? ' required' : '';
             echo <<< EOT
     <tr>
         <td width="40%" class="{$row_style}">
             {$element[2]}
         </td>
         <td width="60%" class="{$row_style}" valign="top">
-            <input type="password" style="width: 100%" name="{$element[1]}" id="{$element[1]}" value="" class="textinput" />
+            <input type="password" style="width: 100%" name="{$element[1]}" id="{$element[1]}" value="" class="textinput"{$reqd}>
             {$warning1}
             {$warning2}
         </td>

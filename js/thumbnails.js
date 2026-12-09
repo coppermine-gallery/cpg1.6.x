@@ -1,26 +1,19 @@
-/*************************
-  Coppermine Photo Gallery
-  ************************
-  Copyright (c) 2003-2016 Coppermine Dev Team
-  v1.0 originally written by Gregory DEMAR
+/**
+ * Coppermine Photo Gallery
+ *
+ * v1.0 originally written by Gregory Demar
+ *
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
+ * @license	   GNU General Public License version 3 or later; see LICENSE
+ *
+ * js/thumbnails.js
+ * @since  1.6.40
+ */
 
-  This program is free software; you can redistribute it and/or modify
-  it under the terms of the GNU General Public License version 3
-  as published by the Free Software Foundation.
-
-  ********************************************
-  Coppermine version: 1.6.03
-  $HeadURL$
-**********************************************/
-$(document).ready(function() {
-    addSortOptions();
-});
-
-function addSortOptions(){
-    var extra_att = '';
-    var sortable = '';
+$_.ae(document, 'DOMContentLoaded', () => {
+    let sortable = '';
     // Change the separator to '<br />' for vertical stacking
-    var separator = '&nbsp;&bull;&nbsp;';
+    const separator = '&nbsp;&bull;&nbsp;';
     sortable += '<span class="sortorder_options">';
     sortable += js_vars.sort_vars.sort_title;
     sortable += '</span>';
@@ -72,5 +65,5 @@ function addSortOptions(){
     sortable += '<a href="thumbnails.php?album=' + js_vars.sort_vars.aid + '&amp;page=' + js_vars.sort_vars.page + '&amp;sort=pd" title="' + js_vars.sort_vars.sort_pd + '"><img src="images/descending.png" width="9" height="9" border="0" alt="-" /></a>';
     sortable += '</span>';
     
-    $('#sortorder_cell').append(sortable); 
-}
+    $_.id('sortorder_cell').innerHTML += sortable;
+});

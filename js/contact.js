@@ -1,26 +1,26 @@
-/*************************
-  Coppermine Photo Gallery
-  ************************
-  Copyright (c) 2003-2016 Coppermine Dev Team
-  v1.0 originally written by Gregory DEMAR
+/**
+ * Coppermine Photo Gallery
+ *
+ * v1.0 originally written by Gregory Demar
+ *
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
+ * @license    GNU General Public License version 3 or later; see LICENSE
+ *
+ * js/contact.js
+ * @since  1.6.40
+ */
 
-  This program is free software; you can redistribute it and/or modify
-  it under the terms of the GNU General Public License version 3
-  as published by the Free Software Foundation.
-
-  ********************************************
-  Coppermine version: 1.6.03
-  $HeadURL$
-**********************************************/
+ /* globals $_, js_vars */
+'use strict';
 
 function validateContactFormFields() {
     if (js_vars.contact.check.one) {
         if(document.contactForm.sender_name.value == '') {
-            $('#name_remark').css('display', 'block');
+            $_.id('name_remark').style.display = 'block';
             document.contactForm.sender_name.focus();
             return false;
         }else{
-            $('#name_remark').css('display', 'none');
+            $_.id('name_remark').style.display = 'none';
         }
     }
     
@@ -28,49 +28,49 @@ function validateContactFormFields() {
         if(document.contactForm.sender_name.value == js_vars.contact.your_name) {
              alert(js_vars.contact.name_field_invalid);
              document.contactForm.sender_name.value = '';
-             $('#name_remark').css('display', 'block');
+             $_.id('name_remark').style.display = 'block';
              document.contactForm.sender_name.focus();
              return false;
         }else{
-            $('#name_remark').css('display', 'none');
+            $_.id('name_remark').style.display = 'none';
         }
     }
     
     if (js_vars.contact.check.three) {
         if(document.contactForm.sender_email.value == '') {
-            $('#email_remark').css('display', 'block');
+            $_.id('email_remark').style.display = 'block';
             document.contactForm.sender_email.focus();
             return false;
         }else{
-            $('#email_remark').css('display', 'none');
+            $_.id('email_remark').style.display = 'none';
         }
 
-        string=document.contactForm.sender_email.value;
+        const string = document.contactForm.sender_email.value;
         if (string.search(/^\w+((-\w+)|(\.\w+))*\@[A-Za-z0-9]+((\.|-)[A-Za-z0-9]+)*\.[A-Za-z0-9]+$/) == -1) {
-            $('#email_remark').css('display', 'block');
+            $_.id('email_remark').style.display = 'block';
             alert(js_vars.contact.email_field_invalid);
             document.contactForm.sender_email.focus();
             return false;
         }else{
-            $('#email_remark').css('display', 'none');
+            $_.id('email_remark').style.display = 'none';
         }
     }
     
     if (js_vars.contact.check.four) {
         if(document.contactForm.subject.value == '') {
-             $('#subject_remark').css('display', 'block');
+             $_.id('subject_remark').style.display = 'none';
              document.contactForm.subject.focus();
              return false;
         }else{
-            $('#subject_remark').css('display', 'none');
+            $_.id('subject_remark').style.display = 'none';
         }
     }
     
-    if(document.contactForm.message.value == '') {
-         $('#message_remark').css('display', 'block');
+    if (document.contactForm.message.value == '') {
+         $_.id('message_remark').style.display = 'none';
          document.contactForm.message.focus();
          return false;
     }else{
-        $('#message_remark').css('display', 'none');
+        $_.id('message_remark').style.display = 'none';
     }
 }

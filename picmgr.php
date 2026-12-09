@@ -1,26 +1,23 @@
 <?php
-/*************************
-  Coppermine Photo Gallery
-  ************************
-  Copyright (c) 2003-2016 Coppermine Dev Team
-  v1.0 originally written by Gregory Demar
-
-  This program is free software; you can redistribute it and/or modify
-  it under the terms of the GNU General Public License version 3
-  as published by the Free Software Foundation.
-
-  ********************************************
-  Coppermine version: 1.6.03
-  $HeadURL$
-**********************************************/
+/**
+ * Coppermine Photo Gallery
+ *
+ * v1.0 originally written by Gregory Demar
+ *
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
+ * @license    GNU General Public License version 3 or later; see LICENSE
+ *
+ * picmgr.php 
+ * @since  1.6.40
+ */
 
 define('IN_COPPERMINE', true);
 define('PICMGR_PHP', true);
 
-require('include/init.inc.php');
+require 'include/init.inc.php';
 
 /** sort the piture manager**/
-js_include('js/jquery.sort.js');
+js_include('js/sort.js');
 js_include('js/albmgr.js');
 
 if (!(GALLERY_ADMIN_MODE || USER_ADMIN_MODE)) {

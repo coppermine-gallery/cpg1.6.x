@@ -3,12 +3,15 @@
  *
  * v1.0 originally written by Gregory Demar
  *
- * @copyright  Copyright (c) 2003-2021 Coppermine Dev Team
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
  * @license	   GNU General Public License version 3 or later; see LICENSE
  *
  * js/scripts.js
- * @since  1.6.11
+ * @since  1.6.40
  */
+
+ /* globals $_, js_vars */
+'use strict';
 
 // Object to hold javascript keyCodes for various keys
 var KEY_CODES = {
@@ -18,12 +21,13 @@ var KEY_CODES = {
 
 var GB_ANIMATION = true;
 
-$(function() {
-	$(".cpg_zebra tr:even td:not(.tableh1)").addClass("tableb");
-	$(".cpg_zebra tr:odd td:not(.tableh1)").addClass("tableb tableb_alternate");
-});
+//$(function() {
+//	$(".cpg_zebran tr:even td:not(.tableh1)").addClass("tableb");
+//	$(".cpg_zebran tr:odd td:not(.tableh1)").addClass("tableb tableb_alternate");
+//});
 
 function MM_openBrWindow(theURL,winName,features) { //v2.0
+	//features = features.replace(/,width=\d+/, '').replace(/,height=\d+/, '');
 	window.open(theURL,winName,features);
 }
 
@@ -60,8 +64,14 @@ function blocking(nr, cookie, vis_state) {
 	$('#' + nr).css('display', display);
 }
 
-function show_section(e) {
-	$('#' + e).toggle();
+function show_section(e, f) {
+	if (f) {
+	//	$_.id('#' + e).classList.add('expanded');
+		$_.id(e).classList.add('expanded');
+	} else {
+	//	$_.id('#' + e).classList.toggle('expanded');
+		$_.id(e).classList.toggle('expanded');
+	}
 }
 
 function expand() {
@@ -102,7 +112,7 @@ function HighlightAll(theField) {
 
 var onloads = [];
 
-function addonload(func){
+function noaddonload(func){
 	onloads.push(func);
 }
 
@@ -118,6 +128,7 @@ function addonload(func){
  * version.
  */
 
+/*
 function str_repeat(i, m) { for (var o = []; m > 0; o[--m] = i); return(o.join('')); }
 
 function sprintf () {
@@ -153,6 +164,8 @@ function sprintf () {
 	return o.join('');
 }
 // end function sprintf
+*/
+
 
 // PHP equivalent of stript_tags.
 // Source: http://phpjs.org
@@ -161,11 +174,9 @@ function strip_tags (str, allowed_tags) {
 	//
 	// version: 908.406
 	// discuss at: http://phpjs.org/functions/strip_tags
-	var key = '', allowed = false;
-	var matches = [];
-	var allowed_array = [];
-	var allowed_tag = '';
-	var i = 0;
+	let allowed = false;
+	let allowed_array = [];
+	let allowed_tag = '';
 	var k = '';
 	var html = '';
 	var replacer = function (search, replace, str) {
@@ -177,9 +188,9 @@ function strip_tags (str, allowed_tags) {
 	}
 	str += '';
 	// Match tags
-	matches = str.match(/(<\/?[\S][^>]*>)/gi);
+	const matches = str.match(/(<\/?[\S][^>]*>)/gi);
 	// Go through all HTML tags
-	for (key in matches) {
+	for (let key in matches) {
 		if (isNaN(key)) {
 			// IE7 Hack
 			continue;
@@ -192,7 +203,7 @@ function strip_tags (str, allowed_tags) {
 		for (k in allowed_array) {
 			// Init
 			allowed_tag = allowed_array[k];
-			i = -1;
+			let i = -1;
 			if (i != 0) { i = html.toLowerCase().indexOf('<'+allowed_tag+'>');}
 			if (i != 0) { i = html.toLowerCase().indexOf('<'+allowed_tag+' ');}
 			if (i != 0) { i = html.toLowerCase().indexOf('</'+allowed_tag)	 ;}
@@ -204,12 +215,13 @@ function strip_tags (str, allowed_tags) {
 			}
 		}
 		if (!allowed) {
-			str = replacer(html, "", str); // Custom replace. No regexing
+			str = replacer(html, '', str); // Custom replace. No regexing
 		}
 	}
 	return str;
 }
 
+/*
 // Function to strip all html from given string. It replaces <br> with \n
 // This function is generally used to show error messages in js alert
 function strip_html(content) {
@@ -249,6 +261,7 @@ function str_replace (search, replace, subject, count) {
 	return sa ? s : s[0];
 }
 
+
 // This prototype is from the public domain.
 // Source: http://www.hunlock.com/blogs/Mastering_Javascript_Arrays
 if (!Array.prototype.find)
@@ -279,7 +292,7 @@ if (!Array.prototype.find)
 
 if (!Array.prototype.indexOf)
 {
-	Array.prototype.indexOf = function(elt /*, from*/) {
+	Array.prototype.indexOf = function(elt) {
 		var len = this.length;
 
 		var from = Number(arguments[1]) || 0;
@@ -293,54 +306,70 @@ if (!Array.prototype.indexOf)
 	};
 }
 // end function prototype array.indexOf
+*/
 
-$(document).ready(function() {
-	for (var func in onloads) {
-		eval(onloads[func]);
-	}
 
-	//hide all elements with class detail_body
-	$(".detail_body").hide();
-	//toggle the component with class detail_body
-	$(".detail_head_collapsed").click(function()
-	{
-		$(this).toggleClass("detail_head_expanded").next(".detail_body").slideToggle(600);
+
+$_.ae(document, 'DOMContentLoaded', () => {
+//	for (var func in onloads) {
+	//	eval(onloads[func]);
+//	console.log(onloads[func]);
+//		window[onloads[func]]();
+//	}
+
+	$_.ae(document, 'click', e=>{
+		const te = e.target;
+		const tec = te.closest('.detail_head_collapsed');
+		if (tec) {
+			tec.classList.toggle('detail_head_expanded');
+			tec.nextElementSibling.classList.toggle('expanded');
+		}
 	});
-	$(".detail_expand_all").click(function()
-	{
-		$(".detail_body").slideDown(1200);
-		$(".detail_head_collapsed").addClass("detail_head_expanded");
-		$(".detail_expand_all").hide();
-		$(".detail_collapse_all").show();
 
+//	$_.ae($_.qs('.detail_head_collapsed',true),'click',e=>{
+//		const t = e.target;
+//		t.classList.toggle('detail_head_expanded');
+//		t.nextElementSibling.classList.toggle('expanded');
+//	});
+	$_.ae($_.qs('.detail_expand_all',true),'click',e=>{
+		$_.qs('.detail_head_collapsed',true).forEach(e=>{
+			e.classList.add('detail_head_expanded');
+			e.nextElementSibling.classList.add('expanded');
+		});
+		$_.hide($_.qs('.detail_expand_all',true));
+		$_.show($_.qs('.detail_collapse_all',true),'inline-block');
 	});
-	$(".detail_collapse_all").click(function()
-	{
-		$(".detail_body").slideUp(1200);
-		$(".detail_head_collapsed").removeClass("detail_head_expanded");
-		$(".detail_expand_all").show();
-		$(".detail_collapse_all").hide();
-
+	$_.ae($_.qs('.detail_collapse_all',true),'click',e=>{
+		$_.qs('.detail_head_collapsed',true).forEach(e=>{
+			e.classList.remove('detail_head_expanded');
+			e.nextElementSibling.classList.remove('expanded');
+		});
+		$_.hide($_.qs('.detail_collapse_all',true));
+		$_.show($_.qs('.detail_expand_all',true),'inline-block');
 	});
-	$(".detail_toggle_all").click(function()
-	{
-		$(".detail_body").slideToggle(600);
-		$(".detail_head_collapsed").toggleClass("detail_head_expanded");
+	$_.ae($_.qs('.detail_toggle_all',true),'click',e=>{
+		$_.qs('.detail_head_collapsed',true).forEach(e=>{
+			e.classList.toggle('detail_head_expanded');
+			e.nextElementSibling.classList.toggle('expanded');
+		});
 	});
 
 	// Greybox plugin initialization for the help system
-	$("a.greybox").click(function(){
-		var t = this.title || $(this).text() || this.href;
-		GB_show(t,this.href,470,600);
+	$_.ae($_.qs('a.greybox',true),'click',e=>{
+		e.preventDefault();
+		const a = e.target.closest('a');
+		const t = a.title || a.innerText || a.href;
+		new GModal(t, a.href, '470px', '600px', {noform:1,frame:1}).show();
 		return false;
 	});
-	$("a.greyboxfull").click(function(){
-		var t = this.title || $(this).text() || this.href;
-		GB_show(t,this.href,700,800);
-		return false;
-	});
-	$('.elastic').elastic();
+//	$("a.greyboxfull").click(function(){
+//		var t = this.title || $(this).text() || this.href;
+	//	GB_show(t,this.href,700,800);
+//		new GModal().show();
+//		return false;
+//	});
+//	$('.elastic').elastic();
 
 	//hide all elements with class noscript
-	$(".noscript").hide();
+	$_.hide($_.qs('.noscript'));
 });

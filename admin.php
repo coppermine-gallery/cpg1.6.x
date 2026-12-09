@@ -4,17 +4,17 @@
  *
  * v1.0 originally written by Gregory Demar
  *
- * @copyright  Copyright (c) 2003-2019 Coppermine Dev Team
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * admin.php
- * @since  1.6.07
+ * @since  1.6.40
  */
 
 define('IN_COPPERMINE', true);
 define('ADMIN_PHP', true);
 
-require_once('include/init.inc.php');
+require_once 'include/init.inc.php';
 
 if (!GALLERY_ADMIN_MODE) {
     cpg_die(ERROR, $lang_errors['access_denied'], __FILE__, __LINE__);
@@ -466,8 +466,8 @@ EOT;
 				$js_default_values['textfield'][] = array('key' => $key, 'warning' => $warningText);
 				
 				$admin_page .= '<span id="'.$key.'_wrapper" class="'.$highlightFieldCSS.'">'
-					.'<input type="number" class="textinput" min="1" step="0.1" '.$widthOption.$sizeOption.$maxlengthOption.' id="'.$key.'_n" value="'.$kmgVals[0].'"'.$readonly_text.' tabindex="'.$tabindexCounter.'" title="'.str_replace("'", "\'", htmlspecialchars($warningText)).'" onchange="mfuCalc(\'#'.$key.'\')" />'
-					.' <select id="'.$key.'_m" onchange="mfuCalc(\'#'.$key.'\')">'.kmgOpts($kmgVals[1]).'</select>'
+					.'<input type="number" class="textinput" min="1" step="0.1" '.$widthOption.$sizeOption.$maxlengthOption.' id="'.$key.'_n" value="'.$kmgVals[0].'"'.$readonly_text.' tabindex="'.$tabindexCounter.'" title="'.str_replace("'", "\'", htmlspecialchars($warningText)).'" onchange="mfuCalc(\''.$key.'\')" />'
+					.' <select id="'.$key.'_m" onchange="mfuCalc(\''.$key.'\')">'.kmgOpts($kmgVals[1]).'</select>'
 					.'<input type="hidden" name="'.$key.'" id="'.$key.'" value="'.$admin_data_array[$key].'" />'
 					.$readonly_message.'</span>';
 

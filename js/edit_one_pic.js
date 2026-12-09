@@ -1,17 +1,17 @@
-/*************************
-  Coppermine Photo Gallery
-  ************************
-  Copyright (c) 2003-2016 Coppermine Dev Team
-  v1.0 originally written by Gregory DEMAR
+/**
+ * Coppermine Photo Gallery
+ *
+ * v1.0 originally written by Gregory Demar
+ *
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
+ * @license    GNU General Public License version 3 or later; see LICENSE
+ *
+ * js/edit_one_pic.js
+ * @since  1.6.40
+ */
 
-  This program is free software; you can redistribute it and/or modify
-  it under the terms of the GNU General Public License version 3
-  as published by the Free Software Foundation.
-
-  ********************************************
-  Coppermine version: 1.6.03
-  $HeadURL$
-**********************************************/
+ /* globals $_, js_vars */
+'use strict';
 
 function textCounter(field, maxlimit) {
     if (field.value.length > maxlimit) {
@@ -22,14 +22,14 @@ function textCounter(field, maxlimit) {
 
 
 function checkPermissions(album, html) {
-    var is_public  = ($('#public_albums').val().split(',').indexOf(album) != -1);
-    var is_private = ($('#private_albums').val().split(',').indexOf(album) != -1);
-    var public_need_approval   = (js_vars.public_need_approval == 1);
-    var private_need_approval  = (js_vars.private_need_approval == 1);
-    var users_cannot_edit_pics = (js_vars.public_can_edit_pics == 0);
-    var pic_currently_public   = (js_vars.pic_currently_public == 1);
-    var note = '';
-    var linebreak = html ? '<br />' : "\n";
+    const is_public  = ($_.id('public_albums').value.split(',').indexOf(album) != -1);
+    const is_private = ($_.id('private_albums').value.split(',').indexOf(album) != -1);
+    const public_need_approval   = (js_vars.public_need_approval == 1);
+    const private_need_approval  = (js_vars.private_need_approval == 1);
+    const users_cannot_edit_pics = (js_vars.public_can_edit_pics == 0);
+    const pic_currently_public   = (js_vars.pic_currently_public == 1);
+    let note = '';
+    const linebreak = html ? '<br />' : "\n";
     if (is_public) {
         if (public_need_approval) {
             note = js_vars.note_approve_public;
@@ -44,21 +44,23 @@ function checkPermissions(album, html) {
 }
 
 
-$(document).ready(function() {
-    $('.elastic').elastic();
-	$('#album').change(function() {
-        var sel_album = $(this).val();
-        var note = checkPermissions(sel_album, true);
-        $('#note_permissions').html(note)
+$_.ae(document, 'DOMContentLoaded', () => {
+//    $('.elastic').elastic();
+//	$('#album').change(function() {
+	$_.ae('album', 'change', e=>{
+        const sel_album = e.target.value;
+        const note = checkPermissions(sel_album, true);
+        $_.id('note_permissions').innerHTML = note;
         if (note) {
-            $('#wrapper_permissions').fadeIn('slow');
+//            $('#wrapper_permissions').fadeIn('slow');
         } else {
-            $('#wrapper_permissions').hide();            
+//            $('#wrapper_permissions').hide();            
         }
-    });
-    $('#cpgform_editonepic').submit(function() {
-        var sel_album = $('#album').val();
-        var note = checkPermissions(sel_album, false);
+	});
+//    $_.id('cpgform_editonepic').submit(function() {
+    $_.ae('cpgform_editonepic', 'submit', e=>{
+       const sel_album = $_.id('album').value;
+       const note = checkPermissions(sel_album, false);
         if (note) {
             return confirm(note + "\n\n" + js_vars.confirm_move);
         }

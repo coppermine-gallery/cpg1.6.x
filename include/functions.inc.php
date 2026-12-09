@@ -8,7 +8,7 @@
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * include/functions.inc.php
- * @since  1.6.31
+ * @since  1.6.40
  */
 
 if (!function_exists('stripos')) {
@@ -3527,7 +3527,7 @@ function display_slideshow($pos, $ajax_show = 0)
         $i++;
     }
 
-    /** set variables to jquery.slideshow.js */
+    // set variables for slideshow.js
     set_js_var('Time', $slideshow);
     set_js_var('Pid', $pid);
 
@@ -3609,6 +3609,8 @@ function& get_pic_url(&$pic_row, $mode, $system_pic = false)
     // If $mime_content is empty there will be errors, so only perform the array_merge if $mime_content is actually an array
     if (is_array($mime_content)) {
         $pic_row = array_merge($pic_row, $mime_content);
+    } else {
+    	$mime_content = ['content'=>'','extension'=>''];
     }
 
     $filepathname = null;
@@ -3861,12 +3863,10 @@ function cpg_debug_output()
     $debug_help = '&nbsp;'. cpg_display_help('f=empty.htm&amp;h=lang_cpg_debug_output%5Bdebug_output_explain%5D&amp;t=lang_cpg_debug_output%5Bcopy_and_paste_instructions%5D', 470, 245);
     $debug_phpinfo_link = GALLERY_ADMIN_MODE ? '<a href="phpinfo.php" class="admin_menu">' . cpg_fetch_icon('phpinfo', 1) . $lang_cpg_debug_output['phpinfo'] . '</a> ' : '';
 
-    echo <<< EOT
-    <script language="javascript" type="text/javascript">
-<!--
-        addonload("document.getElementById('debug_output_select_all').style.display = 'inline'");
-//-->
-        </script>
+    echo <<<EOT
+    <script type="module">
+        \$_.id('debug_output_select_all').style.display = 'inline';
+    </script>
     <form name="debug" action="{$CPG_PHP_SELF}" id="debug">
 EOT;
     starttable('100%', cpg_fetch_icon('bug', 2) . $lang_cpg_debug_output['debug_info'] . $debug_help, 2);
@@ -3879,7 +3879,7 @@ EOT;
     <tr>
         <td valign="top" align="left" class="tableb">
             {$debug_phpinfo_link}{$debug_toggle_link}
-            <span class="detail_body">
+            <div class="detail_body"><div>
                 <button type="button" class="button" name="debug_output_select_all" style="display:none" id="debug_output_select_all" value="{$lang_cpg_debug_output['select_all']}" onclick="HighlightAll('debug.debugtext');">{$lang_cpg_debug_output['select_all']}</button><br />
                 <textarea  rows="30" cols="60" class="debug_text" name="debugtext">
 EOT;
@@ -4046,7 +4046,7 @@ EOT;
 
     echo <<<EOT
                 </textarea>
-            </span>
+            </div></div>
         </td>
     </tr>
 

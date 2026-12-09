@@ -1,19 +1,46 @@
-/*************************
-  Coppermine Photo Gallery
-  ************************
-  Copyright (c) 2003-2016 Coppermine Dev Team
-  v1.0 originally written by Gregory DEMAR
+/**
+ * Coppermine Photo Gallery
+ *
+ * v1.0 originally written by Gregory Demar
+ *
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
+ * @license	   GNU General Public License version 3 or later; see LICENSE
+ *
+ * js/displayimage.fullsize.js
+ * @since  1.6.40
+ */
+ 
+ /* globals $_, js_vars */
+'use strict';
 
-  This program is free software; you can redistribute it and/or modify
-  it under the terms of the GNU General Public License version 3
-  as published by the Free Software Foundation.
+//function adjust_popup()
+$_.ae(document, 'DOMContentLoaded', () => {
+	$_.id('content').style.height = window.innerHeight+'px';
 
-  ********************************************
-  Coppermine version: 1.6.03
-  $HeadURL$
-**********************************************/
+	const popupImg = $_.qs('#content img');
 
-function adjust_popup()
+	popupImg.onload = function () {
+		const imgWidth = popupImg.naturalWidth;
+		const imgHeight = popupImg.naturalHeight;
+
+		// Leave a small buffer for the OS taskbar/dock and window title bar
+		const maxWidth = window.screen.availWidth - 40;
+		const maxHeight = window.screen.availHeight - 80;
+
+		// Calculate a single scale factor so the aspect ratio stays exact (no letterboxing)
+		const scale = Math.min(1, maxWidth / imgWidth, maxHeight / imgHeight);
+		const targetInnerWidth = Math.round(imgWidth * scale);
+		const targetInnerHeight = Math.round(imgHeight * scale);
+
+		// Measure the popup's title bar and borders, then resize
+		const chromeWidth = window.outerWidth - window.innerWidth;
+		const chromeHeight = window.outerHeight - window.innerHeight;
+
+		window.resizeTo(targetInnerWidth + chromeWidth, targetInnerHeight + chromeHeight);
+	};
+});
+
+function adjust_popupo()
 {
     // Let's build a list of variables that we need to take into account
     var windowWidth = $(window).width();
@@ -80,6 +107,3 @@ function adjust_popup()
     }
 }
 
-$(document).ready(function() {
-    adjust_popup();
-})

@@ -1,24 +1,24 @@
-/*************************
-  Coppermine Photo Gallery
-  ************************
-  Copyright (c) 2003-2016 Coppermine Dev Team
-  v1.0 originally written by Gregory Demar
-
-  This program is free software; you can redistribute it and/or modify
-  it under the terms of the GNU General Public License version 3
-  as published by the Free Software Foundation.
-
-  ********************************************
-  Coppermine version: 1.6.03
-  $HeadURL$
-**********************************************/
+/**
+ * Coppermine Photo Gallery
+ *
+ * v1.0 originally written by Gregory Demar
+ *
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
+ * @license	   GNU General Public License version 3 or later; see LICENSE
+ *
+ * js/displayimage.js
+ * @since  1.6.40
+ */
+ 
+ /* globals $_, js_vars */
+'use strict';
 
 /**
  * This file contains displayimage.php specific javascript
  */
 // When the document is ready
 
-$(document).ready(function() {
+$_.ae(document, 'DOMContentLoaded', () => {
 
     var nextPosition    = parseInt(js_vars.position);
     var NumberOfPics    = parseInt(js_vars.count);
@@ -36,6 +36,7 @@ $(document).ready(function() {
     printPicInfoButton();
 
    /** The code below this is filmstrip specific **/
+/*
    // vertical or horizontal film strip
    if (typeof vertstrip == 'undefined') {
       striptype = 'hori';
@@ -53,7 +54,7 @@ $(document).ready(function() {
     if(maxItems%2==0) {
         maxItems    = maxItems +1;
     }
-    /**stop, if we don't have enough images than maxItem*/
+    // stop, if we don't have enough images than maxItem
     if(NumberOfPics <= maxItems) {
         return false;
     }
@@ -328,7 +329,7 @@ $(document).ready(function() {
           }
 
       });
-
+*/
 });
 
 
@@ -336,61 +337,61 @@ $(document).ready(function() {
 * This part is the rating part of displayimage.php
 */
 function rate(obj) {
-    $.get('ratepic.php?rate=' + obj.title + '&pic=' + js_vars.picture_id + '&form_token=' + js_vars.form_token
-            + '&timestamp=' + js_vars.timestamp, function(data) {
-        //create a JSON object of the returned data
-        var json_data = eval('(' + data + ')');
+	const url = 'ratepic.php?rate=' + obj.title + '&pic=' + js_vars.picture_id + '&form_token=' + js_vars.form_token + '&timestamp=' + js_vars.timestamp;
+	fetch(url)
+	.then(resp => { if (!resp.ok) throw new Error('Network response was not OK'); return resp.json() })
+	.then(data => {
         //check the data and respond upon it
-        js_vars.lang_rate_pic = json_data.msg;
-        if(json_data.status == 'success') {
+        js_vars.lang_rate_pic = data.msg;
+        if (data.status == 'success') {
             //vote cast, update rating and show user
-            js_vars.rating = json_data.new_rating;
-            js_vars.can_vote = "false";
-            $('#voting_title').html( json_data.new_rating_text );
+            js_vars.rating = data.new_rating;
+            js_vars.can_vote = 'false';
+            $_.id('voting_title').innerHTML = data.new_rating_text;
         }
         displayStars();
-    });
+	})
+	.catch(err => alert(err));
+	
 }
 
 function changeover(obj) {
-    var id = obj.title;
-    for(i=0; i<id; i++) {
-        $('#' + js_vars.picture_id + '_' + (i+1)).attr('src', js_vars.theme_dir + 'images/rate_new.png');
+    const id = obj.title;
+    for(let i=0; i<id; i++) {
+        $_.id(js_vars.picture_id + '_' + (i+1)).src = js_vars.theme_dir + 'images/rate_new.png';
     }
 }
 
 function changeout(obj) {
-    var id = obj.title;
-    for(i=0; i<id; i++) {
+    const id = obj.title;
+    for(let i=0; i<id; i++) {
         var img = js_vars.theme_dir + 'images/rate_full.png';
         if(js_vars.rating <= i) {
             img = js_vars.theme_dir + 'images/rate_empty.png';
         }
-        $('#' + js_vars.picture_id + '_' + (i+1)).attr('src', img);
+        $_.id(js_vars.picture_id + '_' + (i+1)).src = img;
     }
 }
 
 function displayStars() {
+	const srelm = $_.id('star_rating');
+	const center = document.createElement('center');
+    srelm.innerHTML = '';
+    center.id = 'rs_center';
     if(js_vars.stars_amount != 'fallback') {
-        $('#star_rating').empty();
-        var center = document.createElement('center');
-        center.id = 'rs_center';
         if(js_vars.can_vote == 'true') {
             center.innerHTML = js_vars.lang_rate_pic + '<br />';
         }
         center.innerHTML += buildRating();
-        $('#star_rating').append(center);
+        srelm.appendChild(center);
     } else if(js_vars.can_vote == 'false') {
-        $('#star_rating').empty();
-        var center = document.createElement('center');
-        center.id = 'rs_center';
         center.innerHTML += buildRating();
-        $('#star_rating').append(center);
+        srelm.appendChild(center);
     }
 }
 
 function buildRating() {
-    var rating_stars = '';
+    let rating_stars = '';
 
     if(!isNumber(js_vars.stars_amount)) {
         //default to 5 stars
@@ -399,14 +400,14 @@ function buildRating() {
     if (!js_vars.theme_dir) {
         js_vars.theme_dir = '';
     }
-    for(i=0; i < js_vars.stars_amount; i++ ) {
-        var star11 = 'rate_full';
-        var star12 = 'rate_new';
+    for(let i=0; i < js_vars.stars_amount; i++ ) {
+        let star11 = 'rate_full';
+        let star12 = 'rate_new';
         if(i > js_vars.rating - 1) {
             star11 = star12 = 'rate_empty';
         }
         if(js_vars.can_vote == 'true') {
-            rating_stars += '<img style="cursor:pointer" src="' + js_vars.theme_dir + 'images/' + star11 + '.png" id="' + js_vars.picture_id + '_'+(i+1)+'"'
+            rating_stars += '<img style="cursor:pointer" src="' + js_vars.theme_dir + 'images/' + star11 + '.png" id="' + js_vars.picture_id + '_'+(i+1)+'"';
             rating_stars += ' title="' + (i+1) + '" onmouseout="changeout(this)" onmouseover="changeover(this)" onclick="rate(this)" />';
         } else {
             rating_stars += '<img src="' + js_vars.theme_dir + 'images/' + star11 + '.png" alt="' + js_vars.rating + '" title="' + js_vars.rating + '"/>';
@@ -421,14 +422,14 @@ function isNumber(val) {
 
 function printSlideshowButton() {
     // insert slideshow button as defined in theme or create default button
-    var btn = js_vars.buttons.slideshow_btn ? js_vars.buttons.slideshow_btn 
+    const btn = js_vars.buttons.slideshow_btn ? js_vars.buttons.slideshow_btn 
         : '<a href="' + js_vars.buttons.slideshow_tgt + '" class="navmenu_pic" title="' + js_vars.buttons.slideshow_title + '" rel="nofollow"><img src="' + js_vars.buttons.loc + 'images/navbar/slideshow.png" border="0" align="middle" alt="' + js_vars.buttons.slideshow_title + '" /></a>';
-    $('#slideshow_button').append(btn);
+    $_.id('slideshow_button').innerHTML += btn;
 }
 
 function printPicInfoButton() {
     // insert pic_info button as defined in theme or create default button
-    var btn = js_vars.buttons.pic_info_btn ? js_vars.buttons.pic_info_btn 
+    const btn = js_vars.buttons.pic_info_btn ? js_vars.buttons.pic_info_btn 
         : '<a href="javascript:;" class="navmenu_pic" onclick="blocking(\'picinfo\',\'yes\', \'block\'); return false;" title="' + js_vars.buttons.pic_info_title + '" rel="nofollow"><img src="' + js_vars.buttons.loc + 'images/navbar/info.png" border="0" align="middle" alt="' + js_vars.buttons.pic_info_title + '" /></a>';
-    $('#pic_info_button').append(btn);
+    $_.id('pic_info_button').innerHTML += btn;
 }

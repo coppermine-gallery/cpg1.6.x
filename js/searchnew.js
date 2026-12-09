@@ -1,23 +1,23 @@
-/*************************
-  Coppermine Photo Gallery
-  ************************
-  Copyright (c) 2003-2016 Coppermine Dev Team
-  v1.0 originally written by Gregory DEMAR
+/**
+ * Coppermine Photo Gallery
+ *
+ * v1.0 originally written by Gregory Demar
+ *
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
+ * @license    GNU General Public License version 3 or later; see LICENSE
+ *
+ * js/searchnew.js
+ * @since  1.6.40
+ */
 
-  This program is free software; you can redistribute it and/or modify
-  it under the terms of the GNU General Public License version 3
-  as published by the Free Software Foundation.
-
-  ********************************************
-  Coppermine version: 1.6.03
-  $HeadURL$
-**********************************************/
+ /* globals $_, js_vars, strip_tags */
+'use strict';
 
 var error_occured = false;
 var already_submitted = false;
 
 // Queue manager object - manages the queue
-var qm = {
+const qm = {
 
 	// Store the assigned process limits
 	maxprocesses: js_vars.proc_limit,
@@ -73,8 +73,11 @@ var qm = {
 
 	queuedone: function () {
 		if (error_occured) {
-			$('#submit_button').html('<img src="images/message/error.png" border="0" alt="" width="16" height="16" class="icon" />');
-			$('#submit_button_bottom').html('<img src="images/icons/ok.png" border="0" alt="" width="16" height="16" class="icon" />' + js_vars.lang_continue).removeAttr('disabled').click(function(){redirect('editpics.php?album=' + qm.aid);});
+			$_.id('submit_button').innerHTML = '<img src="images/message/error.png" border="0" alt="" width="16" height="16" class="icon">';
+			const sbb = $_.id('submit_button_bottom');
+			sbb.innerHTML = '<img src="images/icons/ok.png" border="0" alt="" width="16" height="16" class="icon">' + js_vars.lang_continue;
+			sbb.disabled = false;
+			$_.ae(sbb, 'click', e=>redirect('editpics.php?album=' + qm.aid));
 		} else {
 			redirect('editpics.php?album=' + this.aid);
 		}
@@ -82,7 +85,7 @@ var qm = {
 };
 
 // Job class - represents a single job in the system
-function Job(obj) {
+function Job (obj) {
 
 	// This is the object we are representing, update its status as things happen
 	this.obj = obj;
@@ -94,10 +97,10 @@ function Job(obj) {
 }
 
 // Start the job
-function job_start() {
+function job_start () {
 
 	// Get url stub from the p tag's name
-	var url = this.obj.getAttribute('name');
+	let url = this.obj.getAttribute('name');
 
 	// append the album id
 	url += '&aid=' + qm.aid;
@@ -109,10 +112,10 @@ function job_start() {
 }
 
 // Job is completed
-function job_done(response) {
+function job_done (response) {
 
-	var src;
-	var title = '';
+	let src;
+	let title = '';
 
 	if (response.match(/(Fatal error).*(Allowed memory size of)/)) {
 		src = 'images/message/stop.png';
@@ -120,7 +123,6 @@ function job_done(response) {
 		error_occured = true;
 	} else {
 		switch (response) {
-
 		case 'OK':
 			src = 'images/batch/ok.png';
 			break;
@@ -137,37 +139,29 @@ function job_done(response) {
 		}
 	}
 
-	$(this.obj).append($('<img />').attr('src', src).attr('title', title));
+	this.obj.insertAdjacentHTML('beforeend', `<img src="${src}" title="${title}">`);
 
 	// Notify the queue manager
 	qm.notifydone();
 }
 
 // Job has failed (http request failed)
-function job_failed(request) {
+function job_failed (request) {
 	error_occured = true;
 	job_done(request.statusText);
 }
 
 // Sends the http request
-function request(url, job) {
-
-	$.ajax({
-		url: url,
-		cache: false,
-		success: function (data) {
-			job.notifydone(data);
-		},
-		error: function (data) {
-			job.notifyfailed(data);
-		}
-	});
+function request (url, job) {
+	fetch(url)
+	.then(resp => resp.text())
+	.then(data => job.notifydone(data));
 }
 
 // Start the script
-function process() {
+function process () {
 
-	var aidbox = document.getElementById('aid');
+	const aidbox = $_.id('aid');
 
 	// append the album id
 	qm.aid = aidbox.options[aidbox.selectedIndex].value;
@@ -178,18 +172,18 @@ function process() {
 	}
 
 	// auto-orient request
-	qm.ao = document.getElementById('autorient').checked;
+	qm.ao = $_.id('autorient').checked;
 
 	// Collect object that represent jobs from the html list
-	var queuelist = document.getElementById('queue');
-	var objects = queuelist.getElementsByTagName('p');
-	var selected_files = 0;
+	const queuelist = $_.id('queue');
+	const objects = $_.qs('p', queuelist);
+	let selected_files = 0;
 
 	// Cycle through the objects, making jobs from them, adding them to the queue manager
-	for (var i = 0; i < objects.length; i++) {
+	for (let i = 0; i < objects.length; i++) {
 
 		// if this is image is not selected then skip it
-		if (document.getElementById('checkbox_' + objects[i].id).checked === false) {
+		if ($_.id('checkbox_' + objects[i].id).checked === false) {
 			continue;
 		}
 
@@ -212,15 +206,17 @@ function process() {
 
 	// Disable buttons and show loader image
 	if (!already_submitted) {
-		$('#submit_button, #submit_button_bottom').html('<img src="images/loader.gif" border="0" alt="" width="16" height="16" class="icon" />').attr('disabled', 'disabled');
+	//	$('#submit_button, #submit_button_bottom').html('<img src="images/loader.gif" border="0" alt="" width="16" height="16" class="icon" />').attr('disabled', 'disabled');
+		$_.qs('#submit_button, #submit_button_bottom',true).forEach(e=>{
+			e.innerHTML = '<img src="images/loader.gif" border="0" alt="" width="16" height="16" class="icon" />';
+			e.disabled = true;
+		});
 	}
 	already_submitted = true;
 
 	return false;
 }
 
-function searchnewPageLoaded() {
-	$('#submit_button, #submit_button_bottom').click(process);
-}
+$_.ae(document, 'DOMContentLoaded', () => $_.ae($_.qs('#submit_button, #submit_button_bottom',true), 'click', e=> {e.preventDefault();process();}));
 
-addonload('searchnewPageLoaded()');
+

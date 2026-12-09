@@ -6949,10 +6949,7 @@
 	</element>
 	<element>
 		<fullpath>js/date.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>1c3545694fef201d20851a6a7ae8dcb5</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>js/db_ecard.js</fullpath>
@@ -6995,73 +6992,43 @@
 	</element>
 	<element>
 		<fullpath>js/jquery-1.7.2.js</fullpath>
-		<version>1.6.04</version>
-		<status>optional</status>
-		<permission>read</permission>
-		<hash>da931777075dfa9ffc4a200497947d2e</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>js/jquery-1.12.4.js</fullpath>
-		<version>1.6.12</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>c7792eb07388a4b987a81e8ad4c63448</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>js/jquery-migrate-1.4.1.js</fullpath>
-		<version>1.6.12</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>694bd1d14174b3331b51c9891b014a00</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>js/jquery.cluetip.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>053b8343ee6254da5e26ca2f7b6e69b8</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>js/jquery.datePicker.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>8ce58114c690aadc881d5c9ad9f62a52</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>js/jquery.dimensions.pack.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>0464c12c61c69e2c9acf92e956f63c09</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>js/jquery.elastic.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>3ede8fc08a5b9a9ed94dcce5e41ba51d</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>js/jquery.greybox.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>89341df7cd1e3d1f2b6d34880e6bbe4f</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>js/jquery.slideshow.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>1b04bb078e0415434ffc7063d636ded2</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>js/jquery.sort.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>7dd33a4b8477cbf4e4ea8bccc5fc4e8d</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>js/jquery.spinbutton.js</fullpath>
@@ -7069,10 +7036,7 @@
 	</element>
 	<element>
 		<fullpath>js/jquery.treeview.min.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>816a91e34318fb155c1fa3cb877c282e</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>js/langmgr.js</fullpath>
@@ -7146,10 +7110,7 @@
 	</element>
 	<element>
 		<fullpath>js/upload.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>af2a020dc2f8c8e44f3c13a160374df7</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>js/util.js</fullpath>
@@ -7160,10 +7121,7 @@
 	</element>
 	<element>
 		<fullpath>js/versioncheck.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>ad9e1651e6d6ff7184080712b90d1e00</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>keyword_create_dict.php</fullpath>
@@ -7752,90 +7710,59 @@
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/</fullpath>
-		<status>mandatory</status>
-		<permission>read</permission>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/codebase.php</fullpath>
-		<version>1.6.05</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>a3a7064e7b4d649110bdf5bd998adfc5</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/configuration.php</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>4d6d7ec901b9cec53f3133071872f5aa</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/images/</fullpath>
-		<status>mandatory</status>
-		<permission>read</permission>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/images/browse_swf.png</fullpath>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>19be42b26f4d587e72f0a52e7d36b36c</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/js/</fullpath>
-		<status>mandatory</status>
-		<permission>read</permission>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/js/setup_swf_upload.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>b8c4e92ae38e35acf3e0480606ac6d7e</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/js/swfupload/</fullpath>
-		<status>mandatory</status>
-		<permission>read</permission>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/js/swfupload/fileprogress.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>ef104ccfff67aa02b0e56c468e1ebf17</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/js/swfupload/handlers.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>7750617b2536e5e4f0df1c083bf2d8b4</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/js/swfupload/swfupload.js</fullpath>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>603bd14299f61a7329b2d353b2b56c2f</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/js/swfupload/swfupload.queue.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>543077f561e0b6466afac4f6200f8f71</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/js/swfupload/swfupload.swf</fullpath>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>3a1c6cc728dddc258091a601f28a9c12</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/upload_swf/js/swfupload/swfupload.swfobject.js</fullpath>
-		<version>1.6.03</version>
-		<status>mandatory</status>
-		<permission>read</permission>
-		<hash>b978ef88acb1381d596d66dfc7d8125b</hash>
+		<status>remove</status>
 	</element>
 	<element>
 		<fullpath>plugins/visiblehookpoints/</fullpath>

@@ -4,11 +4,11 @@
  *
  * v1.0 originally written by Gregory Demar
  *
- * @copyright  Copyright (c) 2003-2020 Coppermine Dev Team
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * util.php
- * @since  1.6.09
+ * @since  1.6.40
  */
 
 /*
@@ -95,8 +95,8 @@ if ($action && file_exists('tools/'.$action.'/'.$action.'.php')) {
 } else {
 	$help = '&nbsp;'.cpg_display_help('f=admin-tools.htm&amp;as=admin_tools&amp;ae=admin_tools_end&amp;top=1', '600', '400');
 
-	print '<br><form name="cpgform" id="cpgform" action="util.php?t=' . date('His') . floor(rand(0, 1000)) . '#admin_tools" method="post">';
-	print '<a name="admin_tools"></a>';
+	echo '<br><form name="cpgform" id="cpgform" action="util.php?t=' . date('His') . floor(rand(0, 1000)) . '#admin_tools" method="post">';
+	echo '<a name="admin_tools"></a>';
 
 	starttable('100%', $icon_array['util'] . $lang_util_php['title'] . $help, 1);
 	$toolsdir = scandir('tools');

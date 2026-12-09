@@ -4,11 +4,11 @@
  *
  * v1.0 originally written by Gregory Demar
  *
- * @copyright  Copyright (c) 2003-2025 Coppermine Dev Team
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * include/themes.inc.php
- * @since  1.6.27
+ * @since  1.6.40
  */
 
 /////////////////////////////////////////////////////////////////
@@ -1839,17 +1839,17 @@ function theme_create_tabs($items, $curr_page, $total_pages, $template)
         $catn = isset($matches[1]) ? $matches[1] : '';
         $tabs_dropdown_js = <<< EOT
             <span id="tabs_dropdown_span{$catn}"></span>
-            <script type="text/javascript"><!--
-                $('#tabs_dropdown_span{$catn}').html('{$lang_create_tabs['jump_to_page']} <select id="tabs_dropdown_select{$catn}" onchange="if (this.options[this.selectedIndex].value != -1) { window.location.href = this.options[this.selectedIndex].value; }"><\/select>');
-                for (page = 1; page <= $total_pages; page++) {
-                    var page_link = '{$template['page_link']}';
-                    var selected = '';
+            <script type="text/javascript">
+                \$_.id('tabs_dropdown_span{$catn}').innerHTML = '{$lang_create_tabs['jump_to_page']} <select id="tabs_dropdown_select{$catn}" onchange="if (this.options[this.selectedIndex].value != -1) { window.location.href = this.options[this.selectedIndex].value; }"><\/select>';
+                for (let page = 1; page <= $total_pages; page++) {
+                    const page_link = '{$template['page_link']}';
+                    let selected = '';
                     if (page == $curr_page) {
                         selected = ' selected="selected"';
                     }
-                    $('#tabs_dropdown_select{$catn}').append('<option value="' + page_link.replace( /%d/, page ) + '"' + selected + '>' + page + '<\/option>');
+                    \$_.id('tabs_dropdown_select{$catn}').innerHTML += '<option value="' + page_link.replace( /%d/, page ) + '"' + selected + '>' + page + '<\/option>';
                 }
-         --></script>
+            </script>
 EOT;
         $tabs .= sprintf($template['allpages_dropdown'], $tabs_dropdown_js);
     }
@@ -4001,7 +4001,20 @@ function theme_slideshow($start_img,$title)
     global $CONFIG, $lang_display_image_php, $template_display_media, $lang_common, $album, $pid, $slideshow;
     global $cat, $date, $THEME_DIR;
 
-    pageheader($lang_display_image_php['slideshow']);
+	$ss_style = <<<EOT
+<style>
+  #showImage {
+    transition: /*transform 0.25s ease,*/ opacity .5s ease;
+  }
+  /* State applied right before/during the swap */
+  #showImage.is-changing {
+    /*transform: scale(0.95);*/
+    opacity: 0;
+  }
+</style>
+EOT;
+
+    pageheader($lang_display_image_php['slideshow'], $ss_style);
     template_extract_block($template_display_media, 'img_desc');
 
     /** set styles to slideshow background */
@@ -4138,12 +4151,12 @@ function theme_display_fullsize_pic()
             body { margin: 0; padding: 0; background-color: gray; }
             img { margin:0; padding:0; border:0; }
             #content { margin:0 auto; padding:0; border:0; }
-            table { border:0; width:{$row['pwidth']}px; height:{$row['pheight']}px; border-collapse:collapse}
+            #content img { width:100%; height:100%; object-fit:contain; }
+            table { border:0; width:{$row['pwidth']}px; height:{$row['pheight']}px; border-collapse:collapse; }
             td { vertical-align: middle; text-align:center; }
         </style>
 
         <script type="text/javascript" src="{$jquery_path}"></script>
-        <script type="text/javascript" src="js/jquery.dimensions.pack.js"></script>
         <script type="text/javascript" src="js/displayimage.fullsize.js"></script>
     </head>
     <body style="margin:0px; padding:0px; background-color: gray;">

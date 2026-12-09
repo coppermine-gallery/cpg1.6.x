@@ -4,11 +4,11 @@
  *
  * v1.0 originally written by Gregory Demar
  *
- * @copyright  Copyright (c) 2003-2021 Coppermine Dev Team
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * searchnew.php
- * @since  1.6.13
+ * @since  1.6.40
  */
 
 define('IN_COPPERMINE', true);
@@ -16,7 +16,7 @@ define('SEARCHNEW_PHP', true);
 define('DB_INPUT_PHP', true);
 define('UPLOAD_PHP', true);
 
-require('include/init.inc.php');
+require 'include/init.inc.php';
 
 if (!GALLERY_ADMIN_MODE) {
     cpg_die(ERROR, $lang_errors['access_denied'], __FILE__, __LINE__);
@@ -98,7 +98,7 @@ function picrow($picfile, $picid, $albid)
 {
     global $CONFIG, $expic_array, $picrowCounter;
 
-    $encoded_picfile = urlencode(base64_encode($picfile)); 
+    $encoded_picfile = base64_encode($picfile); 
     $picname = $CONFIG['fullpath'] . $picfile;
     $pic_url = urlencode($picfile);
     $pic_fname = basename($picfile);
@@ -465,10 +465,14 @@ EOT;
 
         $edit_album_array[] = $album_id; //Load the album number into an array for later
         $matches = $superCage->post->getMatched('picfile_'.$pic_id, '/^[a-zA-A0-9=]+$/');
-        $picfile = $superCage->post->getAlnum('picfile_'.$pic_id);
-        //$pic_file = base64_decode($_POST['picfile_' . $pic_id]);
-        $pic_file = strip_tags(base64_decode($picfile));
-        $dir_name = dirname($pic_file) . "/";
+        $picfile = $superCage->post->getRaw('picfile_'.$pic_id);
+        // ensure valid base64
+        if (is_string($picfile) && preg_match('/^[A-Za-z0-9+\/]+={0,2}$/', $picfile)) {
+			$pic_file = strip_tags(base64_decode($picfile, true));
+		} else {
+			$pic_file = '=security error=';
+		}
+        $dir_name = dirname($pic_file) . '/';
         $file_name = basename($pic_file);
 
         if ($album_id) {

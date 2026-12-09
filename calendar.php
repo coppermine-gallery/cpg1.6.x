@@ -8,7 +8,7 @@
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * calendar.php
- * @since  1.6.28
+ * @since  1.6.40
  */
 
 define('IN_COPPERMINE', true);
@@ -67,6 +67,8 @@ $cal = new MyCalendar;
 $cal->setMonthNames($lang_month);
 $cal->setDayNames($lang_day_of_week);
 $cal->setStartDay(1);
+
+echo '<style>.hasem{background-color:yellow}</style>';
 
 echo $cal->getMonthView($month, $year, false);
 
@@ -299,7 +301,7 @@ class Calendar
                   } else {
                       $link = '';
                   }
-                  $s .= (($link == '') ? $d : $link.$d.'</a>');
+                  $s .= (($link == '') ? $d : $link.'<div class="hasem">'.$d.'</div></a>');
               }
               else
               {

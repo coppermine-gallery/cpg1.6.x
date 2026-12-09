@@ -8,7 +8,7 @@
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * plugins/upload_sgl/codebase.php
- * @since  1.6.28
+ * @since  1.6.40
  */
 
 if (!defined('IN_COPPERMINE')) die('Not in Coppermine...');
@@ -186,6 +186,4 @@ EOT;
 
 	endtable();
 	echo '</form>';
-	pagefooter();
-	exit;
 }

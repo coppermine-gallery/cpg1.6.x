@@ -3,11 +3,11 @@
  *
  * v1.0 originally written by Gregory Demar
  *
- * @copyright  Copyright (c) 2003-2019 Coppermine Dev Team
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * js/admin.js
- * @since  1.6.07
+ * @since  1.6.40
  */
 
 function resetToDefault(theFieldId, fieldType, numberOfItems) 
@@ -80,30 +80,36 @@ function toggleExpandCollapseButtons(action)
 
 function thumbMethodUI (elm)
 {
-	var trtm = $(elm).parents('tr')[0];
-	var disp = $(trtm).next().css('display');
-	var tval = elm.value;
-	if ((tval == 'im') && (disp == 'none')) {
-		$(trtm).next().show();
-		$(trtm).next().next().show();
+	const trtm = elm.closest('tr');
+	const disp = trtm.nextElementSibling.style.display;
+	const tval = elm.value;
+	if ((tval == 'im') && (disp == 'none' || disp === '')) {
+		$_.show(trtm.nextElementSibling,'table-row');
+		$_.show(trtm.nextElementSibling.nextElementSibling,'table-row');
 	} else if (disp == 'table-row') {
-		$(trtm).next().hide();
-		$(trtm).next().next().hide();
+		$_.hide(trtm.nextElementSibling);
+		$_.hide(trtm.nextElementSibling.nextElementSibling);
 	}
 }
 
 
-function adminPageLoaded(){
+//function adminPageLoaded(){
+$_.ae(document, 'DOMContentLoaded', () => {
 
-	$("#cpgform input").on("invalid", function() { $(this).parents('.detail_body').show(); });
+	$_.ae($_.qs('#cpgform input', true), 'invalid', e=>e.target.closest('.detail_body').classList.add('expanded'));
 
-	$('a.direct_config_link').click(function(){
-
-		var aname = $(this).attr('hash').replace('#', '');
-		var container = $('div.detail_body:has(a[name="' + aname + '"])');
-		show_section(container.attr('id'));
+	$_.ae($_.qs('a.direct_config_link'), 'click', e=>{
+		e.preventDefault();
+		const url = new URL(e.target.href);
+		const aname = url.hash.slice(1);	console.log(aname,$_.id(aname));
+		const container = $_.id(aname).closest('.detail_body');	console.log(container);
+		container.classList.add('expanded');
 	});
 
+	thumbMethodUI($_.id('thumb_method'));
+	$_.ae($_.id('thumb_method'), 'change', e=>thumbMethodUI(e.target));
+
+/*
 	$('span[id^=expand_all]').click(function(){
 			expand();
 			show_section('expand_all_top');
@@ -128,7 +134,8 @@ function adminPageLoaded(){
 
 	thumbMethodUI(document.getElementById('thumb_method'));
 	$('#thumb_method').change(function () {thumbMethodUI(this);});
-
+*/
+/*
 	// Add the checkDefaultBox events only if the settings is enabled
 	if (js_vars.display_reset_boxes == '1') {
 		$.each(js_vars.default_values_check.textfield, function(){
@@ -169,12 +176,11 @@ function adminPageLoaded(){
 			});
 		});
 	}
-}
+*/
+});
 
 function mfuCalc (id) {
-	var n = $(id+'_n').val();
-	var m = $(id+'_m').val();
-	$(id).val(n*m);
+	const n = $_.id(id+'_n').value;
+	const m = $_.id(id+'_m').value;
+	$_.id(id).value = n*m;
 }
-
-addonload('adminPageLoaded()');

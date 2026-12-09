@@ -1,17 +1,17 @@
-/*************************
-  Coppermine Photo Gallery
-  ************************
-  Copyright (c) 2003-2016 Coppermine Dev Team
-  v1.0 originally written by Gregory DEMAR
+/**
+ * Coppermine Photo Gallery
+ *
+ * v1.0 originally written by Gregory Demar
+ *
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
+ * @license    GNU General Public License version 3 or later; see LICENSE
+ *
+ * js/modifyalb.js
+ * @since  1.6.40
+ */
 
-  This program is free software; you can redistribute it and/or modify
-  it under the terms of the GNU General Public License version 3
-  as published by the Free Software Foundation.
-
-  ********************************************
-  Coppermine version: 1.6.03
-  $HeadURL$
-**********************************************/
+ /* globals $_, js_vars */
+'use strict';
 
 function ChangeThumb(index)
 {
@@ -29,7 +29,7 @@ function agreesubmit(el){
     checkobj = el;
     
     if (document.all || document.getElementById) {
-        for (i = 0; i < checkobj.form.length; i++) {  //hunt down submit button
+        for (let i = 0; i < checkobj.form.length; i++) {  //hunt down submit button
             var tempobj = checkobj.form.elements[i];
             if (tempobj.type.toLowerCase() == "submit") {
                 tempobj.disabled = !checkobj.checked;
@@ -51,32 +51,23 @@ function defaultagree(el){
     }
 }
 
+function showHidePW (ppcb, show=false) {
+	if (show) {
+        $_.show(ppcb.parentElement.parentElement.nextElementSibling, 'table-row');
+        $_.show(ppcb.parentElement.parentElement.nextElementSibling.nextElementSibling, 'table-row');
+	} else {
+        $_.hide(ppcb.parentElement.parentElement.nextElementSibling);
+        $_.hide(ppcb.parentElement.parentElement.nextElementSibling.nextElementSibling);
+	}
+}
+
 // When the document is ready i.e. on page load
-$(document).ready(function() {
-    // See if password_protect checkbox is checked
-    if ($('#password_protect:checked').val() != null) {
-        // If password protect checkbox is checked then show the password related fields
-        $('#password_protect').parent().parent().next().show();
-        $('#password_protect').parent().parent().next().next().show();
-    } else {
-        // Else hide the password related fields
-        $('#password_protect').parent().parent().next().hide();
-        $('#password_protect').parent().parent().next().next().hide();
-    }
+$_.ae(document, 'DOMContentLoaded', () => {
+	const ppcb = $_.id('password_protect');
+    showHidePW(ppcb, ppcb.checked);
     
     // Bind the onclick event to password protect checkbox
-    $('#password_protect').click(function() {
-        // Toggle the display of password fields // doesn't work with IE and jQuery 1.3.2 -> use another approach)
-        //$('#password_protect').parent().parent().next().toggle();
-        //$('#password_protect').parent().parent().next().next().toggle();
-        if ($('#password_protect:checked').val() != null) {
-            // If password protect checkbox is checked then show the password related fields
-            $('#password_protect').parent().parent().next().show();
-            $('#password_protect').parent().parent().next().next().show();
-        } else {
-            // Else hide the password related fields
-            $('#password_protect').parent().parent().next().hide();
-            $('#password_protect').parent().parent().next().next().hide();
-        }
+    $_.ae(ppcb, 'click', e=>{
+        showHidePW(ppcb, e.target.checked);
     });
 });

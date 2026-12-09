@@ -1,26 +1,26 @@
-/*************************
-  Coppermine Photo Gallery
-  ************************
-  Copyright (c) 2003-2016 Coppermine Dev Team
-  v1.0 originally written by Gregory DEMAR
+/**
+ * Coppermine Photo Gallery
+ *
+ * v1.0 originally written by Gregory Demar
+ *
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
+ * @license	   GNU General Public License version 3 or later; see LICENSE
+ *
+ * js/catmgr.js
+ * @since  1.6.40
+ */
 
-  This program is free software; you can redistribute it and/or modify
-  it under the terms of the GNU General Public License version 3
-  as published by the Free Software Foundation.
-
-  ********************************************
-  Coppermine version: 1.6.03
-  $HeadURL$
-**********************************************/
+ /* globals $_, js_vars */
+'use strict';
 
 function checkFormSubmit()
 {
-	document.catsortconfig.submit()
+	document.catsortconfig.submit();
 }
 
 function ChangeThumb(index)
 {
-        document.images.Thumb.src = Pic[index]
+	document.images.Thumb.src = Pic[index]
 }
 
 function confirmDel(catName)
@@ -33,19 +33,18 @@ function build(target, category, thiscat)
     if (target.length > 1) {
         return;
     }
-    pos = target.options[0];
-    source = document.getElementById('build_source');
-    var oListFragment = document.createDocumentFragment();
-    for (var i = 0; i < source.length; i++){
-        option = source.options[i];
+    const source = $_.id('build_source');
+    let oListFragment = document.createDocumentFragment();
+    for (let i = 0; i < source.length; i++){
+        const option = source.options[i];
         if (option.value == thiscat) {
             continue;
         } else if (option.value == category){
             target.insertBefore(oListFragment, target.options[0]);
-            var oListFragment = document.createDocumentFragment();
+            oListFragment = document.createDocumentFragment();
             target.selectedIndex = i;
         } else {
-            child = option.cloneNode(true);
+            const child = option.cloneNode(true);
             child.value = option.value;
             child.text = option.text;
             oListFragment.appendChild(child);
@@ -57,7 +56,7 @@ function build(target, category, thiscat)
 
 function setbuild(obj, cid, thiscat)
 {
-    var func = function () { build(obj, cid, thiscat) }
+    const func = function () { build(obj, cid, thiscat) };
     
     if (typeof(document.onbeforeactivate) == 'undefined') {
         obj.onfocus = func;

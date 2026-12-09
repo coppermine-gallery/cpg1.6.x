@@ -4,506 +4,706 @@
  * v1.0 originally written by Gregory Demar
  *
  * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
- * @license	GNU General Public License version 3 or later; see LICENSE
+ * @license    GNU General Public License version 3 or later; see LICENSE
  *
- * js/albmgr.js
- * @since  1.6.29
+ * js/albmgr.js (Vanilla JS port)
+ * @since  1.6.40
  */
 
-// write function to get the table serialize
-function getSerialize ()
-{
-	jQuery.tableDnD.currentTable = document.getElementById("album_sort");
-	var bb = jQuery.tableDnD.serialize();
-	return bb;
-}
+// provides:
+// window.getSerializePic
+// window.getSerialize
+// window.Sort
 
-// write function to get the table serialize
-function getSerializePic ()
-{
-	jQuery.tableDnD.currentTable = document.getElementById("pic_sort");
-	var bb = jQuery.tableDnD.serialize();
-	return bb;
-}
-var Sort = {
+(function (window, document) {
+    'use strict';
 
-	updateAlbum: function(albumSelectedTr)
-	{
-		// get aid from albumSelectedTr
-		var serializeRegexp = /[^\-]*$/;
-		var aid = albumSelectedTr.match(serializeRegexp)[0];
-		var form_token = js_vars.form_token;
-		var timestamp = js_vars.timestamp;
-		// get the name of the edited album value
-		var editedName = $.trim($("#edit-name").val());
-		// check whether null and event to edit the album
-		if (editedName.length > 0){
-			$("input#edit-name").hide();
-			$("button#updateEvent").hide();
-			$("button#updateCancel").hide();
-			// loading image
-			$("#loading").show();
+    function $(selector, root) {
+        return (root || document).querySelector(selector);
+    }
 
-		var params = {
-			what: 'albmgr',
-			op: 'update',
-			aid: aid,
-			updatedname: editedName,
-			form_token: form_token,
-			timestamp: timestamp
-		};
+    function $$(selector, root) {
+        return Array.from((root || document).querySelectorAll(selector));
+    }
 
-		// make ajax call to update the table
-		$.getJSON("delete.php", params, function(data){
-			if (data.message == 'true') {
-				// get the DOM of change album name
-				let editedObject = $('#'+albumSelectedTr).find('span.albumName');
-				// change the text which having album name.
-				$(editedObject).empty().text(editedName);
-				// show user the changes
-				$('#'+albumSelectedTr).css({'background-color': '#FFFFDD'});
-				$("#loading").hide();
-			} else {
-				var error_msg = '<div class="cpg_message_validation"><h2>' + data.title + '</h2>' + data.description + '</div>';
-				$('#cpg_form_album').before(error_msg);
-				// empty the value
-				$("#edit-name").val("");
-				$("#loading").hide();
-			}
-		});
+    function showEl(el, displayValue) {
+        if (!el) return;
+        el.style.display = displayValue || '';
+    }
 
-		} else {
-			$("#edit-name").val("").focus();
-		}
+    function hideEl(el) {
+        if (!el) return;
+        el.style.display = 'none';
+    }
 
-		return false;
+    function toggleEl(el) {
+        if (!el) return;
+        const computed = window.getComputedStyle(el).display;
+        if (computed === 'none') {
+            el.style.display = el.dataset.prevDisplay || '';
+        } else {
+            el.dataset.prevDisplay = computed === 'inline' || computed === 'block' || computed === 'inline-block' ? computed : '';
+            el.style.display = 'none';
+        }
+    }
 
-	},
-	addAlbum: function(cat){
-		var addedName = $.trim($("#add-name").val());
-		var form_token = js_vars.form_token;
-		var timestamp = js_vars.timestamp;
-		var albumCount = 0;
+    function fadeInSlow(el) {
+        if (!el) return;
+        el.style.transition = 'opacity 600ms ease';
+        el.style.opacity = '0';
+        el.style.display = '';
+        // Trigger reflow before animating opacity
+        void el.offsetHeight;
+        requestAnimationFrame(function () {
+            el.style.opacity = '1';
+        });
+    }
 
-		$('.cpg_message_validation').hide();
+    function fetchJson(url, params) {
+        const query = new URLSearchParams(params || {}).toString();
+        const fullUrl = query ? `${url}?${query}` : url;
+        return fetch(fullUrl, {
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            return response.json();
+        });
+    }
 
-		// add new album check whether null and event
-		if (addedName.length > 0){
-			$("input#add-name").hide();
-			$("button#addEvent").hide();
-			$("button#cancelEvent").hide();
+    function applyRowColors(tableId) {
+        const table = document.getElementById(tableId);
+        if (!table) return;
+        table.classList.add('tableb');
+        const rows = Array.from(table.querySelectorAll('tr'));
+        rows.forEach(function (row, index) {
+            // Match jQuery :even (0-based even index) and :odd (0-based odd index)
+            if (index % 2 === 0) {
+                row.classList.remove('tableb_alternate');
+            } else {
+                row.classList.add('tableb_alternate');
+            }
+        });
+    }
 
-			// get the position of the album
-			if ($("#album_sort tr").length>0){
-				albumCount = 100 + $("#album_sort tr").length ;
-			} else {
-				albumCount = 100 ;
-			}
-			// loading image
-			$("#loading").show();
+    // Write function to get the table serialize
+    function getSerialize() {
+        if (window.TableDnD) {
+            window.TableDnD.currentTable = document.getElementById('album_sort');
+            return window.TableDnD.serialize();
+        }
+        return '';
+    }
 
-			var params = {
-				what: 'albmgr',
-				op: 'add',
-				cat: cat,
-				position: albumCount,
-				name: addedName,
-				form_token: form_token,
-				timestamp: timestamp
-			};
+    // Write function to get the table serialize
+    function getSerializePic() {
+        if (window.TableDnD) {
+            window.TableDnD.currentTable = document.getElementById('pic_sort');
+            return window.TableDnD.serialize();
+        }
+        return '';
+    }
 
-			// make ajax call to add the table
-			$.getJSON("delete.php", params, function(data){
+    window.getSerialize = getSerialize;
+    window.getSerializePic = getSerializePic;
 
-				if (data.message == 'true'){
-					//check if we have a table already
-					if ($.trim($('div#sort').html()) == ''){
-						//create the table
-						$('div#sort').html('<table id="album_sort" cellspacing="0" cellpadding="0" border="0"></table>');
-					}
+    const Sort = {
+        updateAlbum: function (albumSelectedTr) {
+            if (!albumSelectedTr) return false;
 
-					var album_tr = '<tr id="sort-'+data.newAid+'"><td class="dragHandle"></td><td class="album_text" width="96%"><span class="albumName">'+data.album_name+'</span>&nbsp;<a href="upload.php?album='+data.newAid+'"><img src="'+js_vars.icon_dir+'upload.png" title="'+js_vars.upload_file+'" /></a><span class="editAlbum"><img width="16" height="16" border="0" class="icon" alt="" src="'+js_vars.icon_dir+'edit.png">'+js_vars.lang_edit+'</span></td></tr>';
-					$("#album_sort").append(album_tr);
-					// call the function to add the new TR on more action
-					jQuery.tableDnD.currentTable = document.getElementById("album_sort");
-					jQuery.tableDnD.makeDraggable(jQuery.tableDnD.currentTable);
-					// to empty the box value
-					Sort.addRowColors();
-					// empty the value
-					$("#add-name").val("");
-					$("#loading").hide();
-				} else {
-					var error_msg = '<div class="cpg_message_validation"><h2>' + data.title + '</h2>' + data.description + '</div>';
-					$('#cpg_form_album').before(error_msg);
-					// empty the value
-					$("#add-name").val("");
-					$("#loading").hide();
-				}
-			});
-		} else {
-			$("#add-name").val('').focus();
-		}
+            // Get aid from albumSelectedTr
+            const serializeRegexp = /[^\-]*$/;
+            const match = String(albumSelectedTr).match(serializeRegexp);
+            const aid = match ? match[0] : '';
+            const form_token = js_vars.form_token;
+            const timestamp = js_vars.timestamp;
 
-		return false;
-	},
+            const editNameInput = $('#edit-name');
+            const editedName = editNameInput ? editNameInput.value.trim() : '';
 
-	// styles to album list
-	addRowColors: function(){
-		jQuery("#album_sort").addClass("tableb");
-		jQuery("#album_sort tr:even").removeClass("tableb_alternate");
-		jQuery("#album_sort tr:odd").addClass("tableb_alternate");
-	},
+            // Check whether null and event to edit the album
+            if (editedName.length > 0) {
+                hideEl($('input#edit-name'));
+                hideEl($('button#updateEvent'));
+                hideEl($('button#updateCancel'));
+                // Loading image
+                showEl($('#loading'));
 
-	// show the message
-	showMessage: function(){
-		$('#submit_reminder').fadeIn('slow');
-		$('#apply').show();
-	},
+                const params = {
+                    what: 'albmgr',
+                    op: 'update',
+                    aid: aid,
+                    updatedname: editedName,
+                    form_token: form_token,
+                    timestamp: timestamp
+                };
 
-	// Disable Form Submit on Enter Key Press
-	// code: http://www.bloggingdeveloper.com/post/Disable-Form-Submit-on-Enter-Key-Press.aspx
-	disableEnterKey: function(e){
-		 var key;
-		 if (window.event)
-			key = window.event.keyCode; //IE
-		 else
-			key = e.which; //firefox
-		 return (key != 13);
-	}
-};
+                // Make ajax call to update the table
+                fetchJson('delete.php', params)
+                    .then(function (data) {
+                        const targetRow = document.getElementById(albumSelectedTr);
+                        if (data.message === 'true') {
+                            const editedObject = targetRow ? targetRow.querySelector('span.albumName') : null;
+                            if (editedObject) {
+                                editedObject.textContent = editedName;
+                            }
+                            if (targetRow) {
+                                targetRow.style.backgroundColor = '#FFFFDD';
+                            }
+                            hideEl($('#loading'));
+                        } else {
+                            const error_msg = `<div class="cpg_message_validation"><h2>${data.title}</h2>${data.description}</div>`;
+                            const formAlbum = $('#cpg_form_album');
+                            if (formAlbum) {
+                                formAlbum.insertAdjacentHTML('beforebegin', error_msg);
+                            }
+                            if (editNameInput) {
+                                editNameInput.value = '';
+                            }
+                            hideEl($('#loading'));
+                        }
+                    })
+                    .catch(function () {
+                        hideEl($('#loading'));
+                    });
+            } else if (editNameInput) {
+                editNameInput.value = '';
+                editNameInput.focus();
+            }
 
-// this jquery.tablednd is to drag and drop to sort images
-jQuery(document).ready(function(){
-	// get the lang variable to js file
-	var change_album = js_vars.change_album;
-	var confirm_modifs = js_vars.confirm_modifs;
-	// to hold the selected photo object
-	var photoSelectedObject = null;
-	// to hold the selected photo color
-	var photoselectedColor = null;
-	// album changes option (whether ok or not to change the albums)
-	var albumSelectOption = true;
+            return false;
+        },
 
-	// styles to photo list
-	function addRowColorsPhoto(){
-		jQuery("#pic_sort").addClass("tableb");
-		jQuery("#pic_sort tr:even").removeClass("tableb_alternate");
-		jQuery("#pic_sort tr:odd").addClass("tableb_alternate");
-	}
-	addRowColorsPhoto();
-	// add query to input hidden when drop the pic item
-	$('#pic_sort').tableDnD({
-		onDrop: function(table, row) {
-			// call the getSerializePic() function to get query
-			$("#picture_order").val(getSerializePic());
-			// set to category changes don't select if you have changed
-			albumSelectOption = false;
-		}
-	});
+        addAlbum: function (cat) {
+            const addNameInput = $('#add-name');
+            const addedName = addNameInput ? addNameInput.value.trim() : '';
+            const form_token = js_vars.form_token;
+            const timestamp = js_vars.timestamp;
+            let albumCount = 0;
 
-	//highlight the album onclick event
-	$("#pic_sort tr").livequery('mousedown click', function() {
-		// assign the last color to TR object and remove the selected class having selected last object
-		$(photoSelectedObject).css("background-color", photoselectedColor);
-		$(photoSelectedObject).removeClass("selected");
-		// add the selected class to currently-selected object
-		$(this).addClass("selected");
-		// add the selected color to variable selectedColor
-		photoselectedColor = $(this).css("background-color");
-		$(this).css("background-color", "#E0ECFF");
-		$('button#pic_up, button#pic_down, button#pic_upup, button#pic_downdown').removeAttr("disabled");
-		// set current selected item in the album
-		photoSelectedObject = this;
-	});
+            $$('.cpg_message_validation').forEach(function (el) {
+                hideEl(el);
+            });
 
-	// sort items using up and down arrows
-	$("#pic_up, #pic_down, #pic_upup, #pic_downdown").click(function() {
-		if (photoSelectedObject) {
-			var id = $(this).attr('id');
-			var moveCount = (id == 'pic_up' || id == 'pic_upup' ? -1 : 1);
-			var moveToExtreme = (id == 'pic_upup' || id == 'pic_downdown');
-			jQuery.tableDnD.sortManually(moveCount,moveToExtreme,photoSelectedObject,'pic_sort');
-			$("#picture_order").val(getSerializePic());	// reflect new sort order in hidden form field
-			albumSelectOption = false;					// require confirmation to change album without saving changes
-			Sort.showMessage();							// show "Apply Changes" button and warning message
-		}
-	});
+            // Add new album check whether null and event
+            if (addedName.length > 0) {
+                hideEl($('input#add-name'));
+                hideEl($('button#addEvent'));
+                hideEl($('button#cancelEvent'));
 
-	$(".thumbnail_view").click(function() {
-		$(".pic_thumbnail").toggle();
-		// scroll down if user clicked the bottom thumbnail_view button
-		if ($(this).attr("id") == 'thumbnail_view2') {
-			$('html, body').animate({ scrollTop: $("#pic_sort").attr("scrollHeight") }, 600);
-		}
-	});
+                const currentRows = $$('#album_sort tr');
+                if (currentRows.length > 0) {
+                    albumCount = 100 + currentRows.length;
+                } else {
+                    albumCount = 100;
+                }
 
-	// when user changes the album name if user has done some changes to the current album name then let's use known
-	$("select[name='aid']").change(function(){
-		var getSelectedOption = $(this).val();
-		if (!albumSelectOption){
-			if (confirm(change_album)){
-				window.location.href = ("picmgr.php?aid="+getSelectedOption);
-				return true;
-			} else {
-				// will not load a page
-				return false;
-			}
-		} else {
-			// load a page itself without any confirmation alert
-			window.location.href = ("picmgr.php?aid="+getSelectedOption);
-		}
-	});
+                // Loading image
+                showEl($('#loading'));
 
-	// load the form when click the submit button
-	$("#cpgformPic").submit(function () {
+                const params = {
+                    what: 'albmgr',
+                    op: 'add',
+                    cat: cat,
+                    position: albumCount,
+                    name: addedName,
+                    form_token: form_token,
+                    timestamp: timestamp
+                };
 
-		$("#picture_order").val(getSerializePic());
-		var a = $("input[name='picture_order']").attr("value");
+                // Make ajax call to add the table
+                fetchJson('delete.php', params)
+                    .then(function (data) {
+                        if (data.message === 'true') {
+                            const sortDiv = $('div#sort');
+                            if (sortDiv && sortDiv.innerHTML.trim() === '') {
+                                sortDiv.innerHTML = '<table id="album_sort" cellspacing="0" cellpadding="0" border="0"></table>';
+                            }
 
-		if (a.length > 0){
-			if (confirm(confirm_modifs)) {
-				return true;
-			}
-		}
-		return false;
-	}); // so it won't submit
+                            const album_tr =
+                                `<tr id="sort-${data.newAid}">` +
+                                `<td class="dragHandle"></td>` +
+                                `<td class="album_text" width="96%">` +
+                                `<span class="albumName">${data.album_name}</span>&nbsp;` +
+                                `<a href="upload.php?album=${data.newAid}"><img src="${js_vars.icon_dir}upload.png" title="${js_vars.upload_file}" /></a>` +
+                                `<span class="editAlbum"><img width="16" height="16" border="0" class="icon" alt="" src="${js_vars.icon_dir}edit.png">${js_vars.lang_edit}</span>` +
+                                `</td>` +
+                                `</tr>`;
 
-});
+                            const albumSortTable = $('#album_sort');
+                            if (albumSortTable) {
+                                const tbody = albumSortTable.tBodies[0] || albumSortTable;
+                                tbody.insertAdjacentHTML('beforeend', album_tr);
 
+                                if (window.TableDnD) {
+                                    window.TableDnD.currentTable = albumSortTable;
+                                    window.TableDnD.makeDraggable(window.TableDnD.currentTable);
+                                }
+                            }
 
-// this jquery.tablednd is to drag and drop sort albums
-jQuery(document).ready(function() {
-	// Get messages to the javascript file
-	var confirm_modifs = js_vars.confirm_modifs;
-	var confirm_delete = js_vars.confirm_delete;
-	var dontDelete = js_vars.dontDelete;
-	var category_change = js_vars.category_change;
-	var page_change = js_vars.page_change;
-	var category = js_vars.category;
+                            Sort.addRowColors();
+                            if (addNameInput) {
+                                addNameInput.value = '';
+                            }
+                            hideEl($('#loading'));
+                        } else {
+                            const error_msg = `<div class="cpg_message_validation"><h2>${data.title}</h2>${data.description}</div>`;
+                            const formAlbum = $('#cpg_form_album');
+                            if (formAlbum) {
+                                formAlbum.insertAdjacentHTML('beforebegin', error_msg);
+                            }
+                            if (addNameInput) {
+                                addNameInput.value = '';
+                            }
+                            hideEl($('#loading'));
+                        }
+                    })
+                    .catch(function () {
+                        hideEl($('#loading'));
+                    });
+            } else if (addNameInput) {
+                addNameInput.value = '';
+                addNameInput.focus();
+            }
 
-	// variables to handle the events
-	var object_edit = null;
-	var event = null;
-	// assign variable to hold the selected TR object
-	var albumObjectSelectedTr = null;
-	// assign variable to hold the selected TR id
-	var albumSelectedTr = null;
-	// assign variable to hold the color of selected TR object
-	var selectedColor = null;
-	// category changes option (whether ok or not to change the category)
-	var categorySelectOption = true;
+            return false;
+        },
 
-	// addRowColors when document ready state
-	Sort.addRowColors();
+        // Styles to album list
+        addRowColors: function () {
+            applyRowColors('album_sort');
+        },
 
-	// If new TR object is added then input text field will ready to type album names
-	$("#add_new_album").click(function(){
-		// when edit box is visible then just hide to show add box
-		$("input#edit-name").hide();
-		$("button#updateEvent").hide();
-		$("button#updateCancel").hide();
-		$("input#add-name").show();
-		$("button#addEvent").show();
-		$("button#cancelEvent").show();
-		$("#add-name").focus().val();
-		event = 'addAlbumButton';
-	});
+        // Show the message
+        showMessage: function () {
+            fadeInSlow($('#submit_reminder'));
+            showEl($('#apply'));
+        },
 
-	// Cancel when user doesn't want to add the album to the list
-	$(".album_cancel").click(function(){
-		$("input#edit-name").hide();
-		$("button#updateEvent").hide();
-		$("button#updateCancel").hide();
-	});
+        // Disable Form Submit on Enter Key Press
+        disableEnterKey: function (e) {
+            const ev = e || window.event;
+            const key = ev ? (ev.which || ev.keyCode) : 0;
+            return key !== 13;
+        }
+    };
 
-	// Cancel when user doesn't want to add the album to the list
-	$(".add_cancel").click(function(){
-		$("input#add-name").hide();
-		$("button#addEvent").hide();
-		$("button#cancelEvent").hide();
-	});
+    window.Sort = Sort;
 
-	// make visible the edit link when user edits the album name
-	$("#album_sort tr").livequery('mouseover', function () {
-		$(this).find("span:last").show();
-	}).livequery('mouseout', function(){
-		$(this).find("span:last").hide();
-	}).livequery('mousedown click', function() {
-		// addRowColors();
-		// assign the last color to TR object and remove the selected class having the selected last object
-		$(albumObjectSelectedTr).css("background-color", selectedColor);
-		$(albumObjectSelectedTr).removeClass("selected");
-		// add the slected class to the currently-selected object
-		$(this).addClass("selected");
-		// add the selected color to variable selectedColor
-		selectedColor = $(this).css("background-color");
-		//alert(this);
-		$(this).css("background-color", "#E0ECFF");
-		$('button#upup_click, button#up_click, button#down_click, button#downdown_click, button#delete_album, button#modify_album, button#editfiles_album, button#thumbnail_album').removeAttr("disabled");
-		// set current selected item in the album
-		albumObjectSelectedTr = this;
-	});
+    function onReady(fn) {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', fn);
+        } else {
+            fn();
+        }
+    }
 
+    // Drag and drop to sort images
+    onReady(function () {
+        const change_album = js_vars.change_album;
+        const confirm_modifs = js_vars.confirm_modifs;
+        let photoSelectedObject = null;
+        let photoselectedColor = null;
+        let albumSelectOption = true;
 
-	// now user can edit the album name contain list
-	$(".editAlbum").livequery("click", function(){
-		// selected item's text put into the input field
-		object_edit	 = $(this).prev().prev().text();
-		albumSelectedTr = $(this).parents("tr").attr("id");
-		// first hide the add box
-		$("input#add-name").hide();
-		$("button#addEvent").hide();
-		$("button#cancelEvent").hide();
-		$("input#edit-name").show();
-		$("button#updateEvent").show();
-		$("button#updateCancel").show();
-		$("#edit-name").val(object_edit).focus();
+        function addRowColorsPhoto() {
+            applyRowColors('pic_sort');
+        }
+        addRowColorsPhoto();
 
-	});
+        const picSortTable = $('#pic_sort');
+        const pictureOrderInput = $('#picture_order');
 
-	// Now update the album name
-	$("#updateEvent").click(function(){
-		// call to updateAlbum function
-		Sort.updateAlbum(albumSelectedTr);
-		return false;
-	});
+        if (picSortTable && window.TableDnD) {
+            window.TableDnD.build(picSortTable, {
+                onDrop: function () {
+                    if (pictureOrderInput) {
+                        pictureOrderInput.value = getSerializePic();
+                    }
+                    albumSelectOption = false;
+                }
+            });
+        }
 
-	// Bind the keypress event to album title edit box
-	$("#edit-name").keyup(function(e) {
-		// If the pressed key is ENTER then call saveEvent function and return false so that form is not submitted
-		if (e.which == 13 || e.keyCode == 13) {
-			Sort.updateAlbum(albumSelectedTr);
-			return false;
-		}
-	});
+        // Highlight the photo row on mousedown/click
+        function handlePhotoSelect() {
+            if (photoSelectedObject) {
+                photoSelectedObject.style.backgroundColor = photoselectedColor || '';
+                photoSelectedObject.classList.remove('selected');
+            }
+            this.classList.add('selected');
+            photoselectedColor = this.style.backgroundColor || '';
+            this.style.backgroundColor = '#E0ECFF';
 
-	// Now add a album to the list
-	$("#addEvent").livequery('click', function(){
-		if (!isNaN(category)){
-			Sort.addAlbum(category);
-		}
-		return false;
-	});
+            $$('button#pic_up, button#pic_down, button#pic_upup, button#pic_downdown').forEach(function (btn) {
+                btn.removeAttribute('disabled');
+            });
 
-	// Bind the keypress event to album title edit box
-	$("#add-name").keyup(function(e) {
-		// If the pressed key is ENTER then call saveEvent function and return false so that form is not submitted
-		if (e.which == 13 || e.keyCode == 13) {
-			$("cpg_form_album").submit(function(){
-				return false;
-			});
-			if (!isNaN(category)){
-				Sort.addAlbum(category);
-				return false;
-			}
-		}
+            photoSelectedObject = this;
+        }
 
-	});
+        if (window.LiveQuery) {
+            window.LiveQuery.watch('#pic_sort tr', 'mousedown', handlePhotoSelect);
+            window.LiveQuery.watch('#pic_sort tr', 'click', handlePhotoSelect);
+        } else {
+            $$('#pic_sort tr').forEach(function (row) {
+                row.addEventListener('mousedown', handlePhotoSelect);
+                row.addEventListener('click', handlePhotoSelect);
+            });
+        }
 
-	// delete the selected TR object item
-	$("button#delete_album").livequery('click', function(){
-		// if there isn't a TR object selected, then can't delete
-		if (!albumObjectSelectedTr){
-			alert(dontDelete);
-			return false;
-		}
-		// get aid from albumSelectedTr
-		var albumTrId = $(albumObjectSelectedTr).attr("id");
-		var serializeRegexp = /[^\-]*$/;
-		var aid = albumTrId.match(serializeRegexp)[0];
-		var form_token = js_vars.form_token;
-		var timestamp = js_vars.timestamp;
+        // Sort items using up and down arrows
+        $$('#pic_up, #pic_down, #pic_upup, #pic_downdown').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (photoSelectedObject && window.TableDnD) {
+                    const id = this.getAttribute('id');
+                    const moveCount = (id === 'pic_up' || id === 'pic_upup') ? -1 : 1;
+                    const moveToExtreme = (id === 'pic_upup' || id === 'pic_downdown');
+                    window.TableDnD.sortManually(moveCount, moveToExtreme, photoSelectedObject, 'pic_sort');
+                    if (pictureOrderInput) {
+                        pictureOrderInput.value = getSerializePic();
+                    }
+                    albumSelectOption = false;
+                    Sort.showMessage();
+                }
+            });
+        });
 
-		if (confirm(confirm_delete)) {
-			window.location.href = ("delete.php?what=albmgr&op=delete&deleteAid="+aid+"&cat="+category+"&form_token="+form_token+"&timestamp="+timestamp);
-			return true;
-		} else {
-			return false;
-		}
+        $$('.thumbnail_view').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                $$('.pic_thumbnail').forEach(function (thumb) {
+                    toggleEl(thumb);
+                });
+                if (this.getAttribute('id') === 'thumbnail_view2' && picSortTable) {
+                    const scrollTarget = picSortTable.scrollHeight || 0;
+                    window.scrollTo({
+                        top: scrollTarget,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
 
-	});
+        const aidSelect = $("select[name='aid']");
+        if (aidSelect) {
+            aidSelect.addEventListener('change', function () {
+                const getSelectedOption = this.value;
+                if (!albumSelectOption) {
+                    if (confirm(change_album)) {
+                        window.location.href = `picmgr.php?aid=${getSelectedOption}`;
+                        return true;
+                    }
+                    return false;
+                }
+                window.location.href = `picmgr.php?aid=${getSelectedOption}`;
+            });
+        }
 
-	// album links: album properties, edit files, thumbnail view
-	$('button#modify_album, button#editfiles_album, button#thumbnail_album').livequery('click', function(){
-		// if there isn't a TR object selected, then nothing to do
-		if (!albumObjectSelectedTr){
-			return false;
-		}
-		// get aid from albumSelectedTr
-		var albumTrId = $(albumObjectSelectedTr).attr("id");
-		var serializeRegexp = /[^\-]*$/;
-		var aid = albumTrId.match(serializeRegexp)[0];
-		var album_link = '';
+        const cpgFormPic = $('#cpgformPic');
+        if (cpgFormPic) {
+            cpgFormPic.addEventListener('submit', function (e) {
+                if (pictureOrderInput) {
+                    pictureOrderInput.value = getSerializePic();
+                }
+                const picOrderField = $("input[name='picture_order']");
+                const a = picOrderField ? (picOrderField.getAttribute('value') || picOrderField.value || '') : '';
 
-		if ($(this).attr("id") == 'modify_album') {
-			album_link = "modifyalb.php?album="+aid;
-		} else if ($(this).attr("id") == 'editfiles_album') {
-			album_link = "editpics.php?album="+aid;
-		} else if ($(this).attr("id") == 'thumbnail_album') {
-			album_link = "thumbnails.php?album="+aid;
-		} else {
-			return false;
-		}
-		if (!categorySelectOption){
-			if (confirm(page_change)) {
-				window.location.href = album_link;
-				return true;
-			} else {
-				return false;
-			}
-		} else {
-			window.location.href = album_link;
-		}
+                if (a.length > 0) {
+                    if (confirm(confirm_modifs)) {
+                        return true;
+                    }
+                }
+                e.preventDefault();
+                return false;
+            });
+        }
+    });
 
-	});
+    // Drag and drop sort albums
+    onReady(function () {
+        const confirm_modifs = js_vars.confirm_modifs;
+        const confirm_delete = js_vars.confirm_delete;
+        const dontDelete = js_vars.dontDelete;
+        const category_change = js_vars.category_change;
+        const page_change = js_vars.page_change;
+        const category = js_vars.category;
 
-	// after drag and drop, assign changes to the TR title
-	$('#album_sort').tableDnD({
-		onDrop: function(table, row) {
-			$("#album_order").val(getSerialize());
-			categorySelectOption = false;
-		}
-	});
+        let object_edit = null;
+        let albumObjectSelectedTr = null;
+        let albumSelectedTr = null;
+        let selectedColor = null;
+        let categorySelectOption = true;
 
-	// sort items using up, down, upup, downdown buttons
-	$("#up_click, #down_click, #upup_click, #downdown_click").click(function(){
-		if (albumObjectSelectedTr) {
-			var id = $(this).attr('id');
-			var moveCount = (id == 'up_click' || id == 'upup_click' ? -1 : 1);
-			var moveToExtreme = (id == 'upup_click' || id == 'downdown_click');
-			jQuery.tableDnD.sortManually(moveCount,moveToExtreme,albumObjectSelectedTr,'album_sort');
-			$("#album_order").val(getSerialize());	// reflect new sort order in hidden form field
-			categorySelectOption = false;			// require confirmation to change category without saving changes
-			Sort.showMessage();						// show "Apply Changes" button and warning message
-		}
-	});
+        Sort.addRowColors();
 
-	// load the form when click the submit button
-	$("#cpg_form_album").submit( "click", function () {
-		var a = $("input[name='album_order']").attr("value");
-		if (a.length > 0){
-			if (confirm(confirm_modifs)) {
-				return true;
-			}
-		}
-		return false;
-	}); // so it won't submit
+        const addNewAlbumBtn = $('#add_new_album');
+        if (addNewAlbumBtn) {
+            addNewAlbumBtn.addEventListener('click', function () {
+                hideEl($('input#edit-name'));
+                hideEl($('button#updateEvent'));
+                hideEl($('button#updateCancel'));
+                showEl($('input#add-name'));
+                showEl($('button#addEvent'));
+                showEl($('button#cancelEvent'));
+                const addNameInput = $('#add-name');
+                if (addNameInput) {
+                    addNameInput.focus();
+                }
+            });
+        }
 
-	// when user changes the category, alert user if there are unsaved changes
-	$("select[name='cat']").change(function(){
-		var getSelectedOption = $(this).val();
-		if (!categorySelectOption){
-			if (confirm(category_change)){
-				window.location.href = ("albmgr.php?cat="+getSelectedOption);
-				return true;
-			} else {
-				// will not load a page
-				return false;
-			}
-		} else {
-			// load a page itself without any confirmation alert
-			window.location.href = ("albmgr.php?cat="+getSelectedOption);
-		}
-	});
+        $$('.album_cancel').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                hideEl($('input#edit-name'));
+                hideEl($('button#updateEvent'));
+                hideEl($('button#updateCancel'));
+            });
+        });
 
-});
+        $$('.add_cancel').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                hideEl($('input#add-name'));
+                hideEl($('button#addEvent'));
+                hideEl($('button#cancelEvent'));
+            });
+        });
+
+        function handleAlbumMouseOver() {
+            const spans = this.querySelectorAll('span');
+            if (spans.length > 0) {
+                showEl(spans[spans.length - 1]);
+            }
+        }
+
+        function handleAlbumMouseOut() {
+            const spans = this.querySelectorAll('span');
+            if (spans.length > 0) {
+                hideEl(spans[spans.length - 1]);
+            }
+        }
+
+        function handleAlbumSelect() {
+            if (albumObjectSelectedTr) {
+                albumObjectSelectedTr.style.backgroundColor = selectedColor || '';
+                albumObjectSelectedTr.classList.remove('selected');
+            }
+            this.classList.add('selected');
+            selectedColor = this.style.backgroundColor || '';
+            this.style.backgroundColor = '#E0ECFF';
+
+            $$(
+                'button#upup_click, button#up_click, button#down_click, button#downdown_click, ' +
+                'button#delete_album, button#modify_album, button#editfiles_album, button#thumbnail_album'
+            ).forEach(function (btn) {
+                btn.removeAttribute('disabled');
+            });
+
+            albumObjectSelectedTr = this;
+        }
+
+        function handleEditAlbumClick() {
+            const albumNameSpan = this.parentElement ? this.parentElement.querySelector('span.albumName') : null;
+            object_edit = albumNameSpan ? albumNameSpan.textContent : '';
+            const tr = this.closest('tr');
+            albumSelectedTr = tr ? tr.getAttribute('id') : null;
+
+            hideEl($('input#add-name'));
+            hideEl($('button#addEvent'));
+            hideEl($('button#cancelEvent'));
+            showEl($('input#edit-name'));
+            showEl($('button#updateEvent'));
+            showEl($('button#updateCancel'));
+
+            const editNameInput = $('#edit-name');
+            if (editNameInput) {
+                editNameInput.value = object_edit;
+                editNameInput.focus();
+            }
+        }
+
+        function handleAddEventClick(e) {
+            if (e) e.preventDefault();
+            if (!isNaN(category)) {
+                Sort.addAlbum(category);
+            }
+            return false;
+        }
+
+        function handleDeleteAlbumClick(e) {
+            if (e) e.preventDefault();
+            if (!albumObjectSelectedTr) {
+                alert(dontDelete);
+                return false;
+            }
+            const albumTrId = albumObjectSelectedTr.getAttribute('id') || '';
+            const serializeRegexp = /[^\-]*$/;
+            const match = albumTrId.match(serializeRegexp);
+            const aid = match ? match[0] : '';
+            const form_token = js_vars.form_token;
+            const timestamp = js_vars.timestamp;
+
+            if (confirm(confirm_delete)) {
+                window.location.href = `delete.php?what=albmgr&op=delete&deleteAid=${aid}&cat=${category}&form_token=${form_token}&timestamp=${timestamp}`;
+                return true;
+            }
+            return false;
+        }
+
+        function handleAlbumActionLinkClick(e) {
+            if (e) e.preventDefault();
+            if (!albumObjectSelectedTr) {
+                return false;
+            }
+            const albumTrId = albumObjectSelectedTr.getAttribute('id') || '';
+            const serializeRegexp = /[^\-]*$/;
+            const match = albumTrId.match(serializeRegexp);
+            const aid = match ? match[0] : '';
+            const btnId = this.getAttribute('id');
+            let album_link = '';
+
+            if (btnId === 'modify_album') {
+                album_link = `modifyalb.php?album=${aid}`;
+            } else if (btnId === 'editfiles_album') {
+                album_link = `editpics.php?album=${aid}`;
+            } else if (btnId === 'thumbnail_album') {
+                album_link = `thumbnails.php?album=${aid}`;
+            } else {
+                return false;
+            }
+
+            if (!categorySelectOption) {
+                if (confirm(page_change)) {
+                    window.location.href = album_link;
+                    return true;
+                }
+                return false;
+            }
+            window.location.href = album_link;
+        }
+
+        if (window.LiveQuery) {
+            window.LiveQuery.watch('#album_sort tr', 'mouseover', handleAlbumMouseOver);
+            window.LiveQuery.watch('#album_sort tr', 'mouseout', handleAlbumMouseOut);
+            window.LiveQuery.watch('#album_sort tr', 'mousedown', handleAlbumSelect);
+            window.LiveQuery.watch('#album_sort tr', 'click', handleAlbumSelect);
+            window.LiveQuery.watch('.editAlbum', 'click', handleEditAlbumClick);
+            window.LiveQuery.watch('#addEvent', 'click', handleAddEventClick);
+            window.LiveQuery.watch('button#delete_album', 'click', handleDeleteAlbumClick);
+            window.LiveQuery.watch(
+                'button#modify_album, button#editfiles_album, button#thumbnail_album',
+                'click',
+                handleAlbumActionLinkClick
+            );
+        }
+
+        const updateEventBtn = $('#updateEvent');
+        if (updateEventBtn) {
+            updateEventBtn.addEventListener('click', function (e) {
+                if (e) e.preventDefault();
+                Sort.updateAlbum(albumSelectedTr);
+                return false;
+            });
+        }
+
+        const editNameInput = $('#edit-name');
+        if (editNameInput) {
+            editNameInput.addEventListener('keyup', function (e) {
+                const key = e.which || e.keyCode;
+                if (key === 13) {
+                    e.preventDefault();
+                    Sort.updateAlbum(albumSelectedTr);
+                    return false;
+                }
+            });
+        }
+
+        const addNameInput = $('#add-name');
+        if (addNameInput) {
+            addNameInput.addEventListener('keyup', function (e) {
+                const key = e.which || e.keyCode;
+                if (key === 13) {
+                    e.preventDefault();
+                    const albumForm = $('#cpg_form_album');
+                    if (albumForm) {
+                        albumForm.addEventListener('submit', function (subEv) {
+                            subEv.preventDefault();
+                            return false;
+                        }, { once: true });
+                    }
+                    if (!isNaN(category)) {
+                        Sort.addAlbum(category);
+                        return false;
+                    }
+                }
+            });
+        }
+
+        const albumSortTable = $('#album_sort');
+        const albumOrderInput = $('#album_order');
+        if (albumSortTable && window.TableDnD) {
+            window.TableDnD.build(albumSortTable, {
+                onDrop: function () {
+                    if (albumOrderInput) {
+                        albumOrderInput.value = getSerialize();
+                    }
+                    categorySelectOption = false;
+                }
+            });
+        }
+
+        $$('#up_click, #down_click, #upup_click, #downdown_click').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (albumObjectSelectedTr && window.TableDnD) {
+                    const id = this.getAttribute('id');
+                    const moveCount = (id === 'up_click' || id === 'upup_click') ? -1 : 1;
+                    const moveToExtreme = (id === 'upup_click' || id === 'downdown_click');
+                    window.TableDnD.sortManually(moveCount, moveToExtreme, albumObjectSelectedTr, 'album_sort');
+                    if (albumOrderInput) {
+                        albumOrderInput.value = getSerialize();
+                    }
+                    categorySelectOption = false;
+                    Sort.showMessage();
+                }
+            });
+        });
+
+        const cpgFormAlbum = $('#cpg_form_album');
+        if (cpgFormAlbum) {
+            cpgFormAlbum.addEventListener('submit', function (e) {
+                const orderField = $("input[name='album_order']");
+                const a = orderField ? (orderField.getAttribute('value') || orderField.value || '') : '';
+                if (a.length > 0) {
+                    if (confirm(confirm_modifs)) {
+                        return true;
+                    }
+                }
+                e.preventDefault();
+                return false;
+            });
+        }
+
+        const catSelect = $("select[name='cat']");
+        if (catSelect) {
+            catSelect.addEventListener('change', function () {
+                const getSelectedOption = this.value;
+                if (!categorySelectOption) {
+                    if (confirm(category_change)) {
+                        window.location.href = `albmgr.php?cat=${getSelectedOption}`;
+                        return true;
+                    }
+                    return false;
+                }
+                window.location.href = `albmgr.php?cat=${getSelectedOption}`;
+            });
+        }
+    });
+})(window, document);
+/*```[cite: 2]
+
+### Note on `editAlbum` Lookup
+In the original code, `$(this).prev().prev().text()` was used to read the album name inside the row[cite: 2]. In the refactored version, `this.parentElement.querySelector('span.albumName')` is used so it works reliably even if whitespace/text nodes or elements around the album title shift.
+*/

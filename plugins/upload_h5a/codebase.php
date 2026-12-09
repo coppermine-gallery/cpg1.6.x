@@ -4,11 +4,11 @@
  *
  * v1.0 originally written by Gregory Demar
  *
- * @copyright  Copyright (c) 2003-2020 Coppermine Dev Team
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * plugins/upload_h5a/codebase.php
- * @since  1.6.09
+ * @since  1.6.40
  */
 
 if (!defined('IN_COPPERMINE')) die('Not in Coppermine...');
@@ -178,8 +178,6 @@ EOT;
 	</tr>
 EOT;
 	endtable();
-	pagefooter();
-	exit;
 }
 
 
