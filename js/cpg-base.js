@@ -1,3 +1,18 @@
+/**
+ * Coppermine Photo Gallery
+ *
+ * v1.0 originally written by Gregory Demar
+ *
+ * @copyright  Copyright (c) 2003-2026 Coppermine Dev Team
+ * @license	   GNU General Public License version 3 or later; see LICENSE
+ *
+ * js/cpg-base.js
+ * @since  1.6.40
+ */
+
+/* this script will occur wherever jquery would have occured*/
+/* it provides some simple shortcuts for selecting, hiding and creating elements*/
+
 const $_ = {
 	// shorthand element selectors
 	id: (id) => document.getElementById(id),
