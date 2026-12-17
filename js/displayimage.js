@@ -35,6 +35,9 @@ $_.ae(document, 'DOMContentLoaded', () => {
     // Display the pic info button
     printPicInfoButton();
 
+	// hackish to rein in video size
+	$_.qs('.video video').style.maxHeight = Math.ceil(window.innerHeight * 0.75)+'px';
+
    /** The code below this is filmstrip specific **/
 /*
    // vertical or horizontal film strip

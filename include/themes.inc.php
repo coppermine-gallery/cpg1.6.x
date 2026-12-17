@@ -3356,8 +3356,10 @@ function theme_html_picture()
     } else {
         if ($mime_content['player'] == 'HTMLA') {
             $pic_html = '<audio controls ' . ($CONFIG['media_autostart'] ? 'autoplay ' : '') . 'src="' . $picture_url . '"></audio>';
-        } elseif ($mime_content['player'] == 'HTMLV') {
-            $pic_html = '<div class="video"><video controls ' . ($CONFIG['media_autostart'] ? 'autoplay ' : '') . 'src="' . $picture_url . '" style="max-width:100%"></video></div>';
+        } elseif ($mime_content['player'] == 'HTMLV' || $mime_content['player'] == 'QT') {
+//            $pic_html = '<div class="video"><video controls ' . ($CONFIG['media_autostart'] ? 'autoplay ' : '') . 'src="' . $picture_url . '" style="max-width:100%"></video></div>';
+            $pic_html = '<div class="video"><video controls ' . ($CONFIG['media_autostart'] ? 'autoplay ' : '') . 'src="' . $picture_url . '" style="max-width:100%">'
+            .'<source src="' . $picture_url . '" type="video/mp4" />Your browser does not support playing this video format.</video></div>';
         } else {
 
             $players['WMP'] = array('id' => 'MediaPlayer',
@@ -3379,7 +3381,7 @@ function theme_html_picture()
             $players['QT']  = array('id' => 'QuickTime',
                                     'clsid' => 'classid="clsid:02BF25D5-8C17-4B23-BC80-D3488ABDDC6B" ',
                                     'codebase' => 'codebase="http://www.apple.com/qtactivex/qtplugin.cab" ',
-                                    'mime' => 'type="video/x-quicktime" '
+                                    'mime' => 'type="video/mp4" '
                                    );
             $players['SWF'] = array('id' => 'SWFlash',
                                     //'clsid' => ' classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" ',

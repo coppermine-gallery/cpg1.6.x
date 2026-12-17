@@ -1837,17 +1837,17 @@ function theme_create_tabs($items, $curr_page, $total_pages, $template)
         $catn = isset($matches[1]) ? $matches[1] : '';
         $tabs_dropdown_js = <<< EOT
             <span id="tabs_dropdown_span{$catn}"></span>
-            <script type="text/javascript"><!--
-                $('#tabs_dropdown_span{$catn}').html('{$lang_create_tabs['jump_to_page']} <select id="tabs_dropdown_select{$catn}" onchange="if (this.options[this.selectedIndex].value != -1) { window.location.href = this.options[this.selectedIndex].value; }"><\/select>');
-                for (page = 1; page <= $total_pages; page++) {
-                    var page_link = '{$template['page_link']}';
-                    var selected = '';
+            <script type="text/javascript">
+                \$_.id('tabs_dropdown_span{$catn}').innerHTML = '{$lang_create_tabs['jump_to_page']} <select id="tabs_dropdown_select{$catn}" onchange="if (this.options[this.selectedIndex].value != -1) { window.location.href = this.options[this.selectedIndex].value; }"><\/select>';
+                for (let page = 1; page <= $total_pages; page++) {
+                    const page_link = '{$template['page_link']}';
+                    let selected = '';
                     if (page == $curr_page) {
                         selected = ' selected="selected"';
                     }
-                    $('#tabs_dropdown_select{$catn}').append('<option value="' + page_link.replace( /%d/, page ) + '"' + selected + '>' + page + '<\/option>');
+                    \$_.id('tabs_dropdown_select{$catn}').innerHTML += '<option value="' + page_link.replace( /%d/, page ) + '"' + selected + '>' + page + '<\/option>';
                 }
-         --></script>
+            </script>
 EOT;
         $tabs .= sprintf($template['allpages_dropdown'], $tabs_dropdown_js);
     }

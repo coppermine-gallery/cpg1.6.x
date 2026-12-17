@@ -7,9 +7,12 @@
  * @license    GNU General Public License version 3 or later; see LICENSE
  *
  * plugins/upload_h5a/js/upload.js
- * @since  1.6.29
+ * @since  1.6.40
  */
+
+/* globals js_vars */
 "use strict";
+
 var redirURL = '',
 	h5u_albSel = null;
 
@@ -25,7 +28,7 @@ function $ae(elem, evnt, func) {
 
 /* action to be taken when all files are uploaded */
 function H5up_done(okcount, errcnt) {
-	var albact = '.php?album=' + h5u_albSel.value;
+	const albact = '.php?album=' + h5u_albSel.value;
 	if (js_vars.user_id > 0 || js_vars.guest_edit == 1) {
 		redirURL = js_vars.site_url + '/editpics' + albact + '&newer_than=' + js_vars.timestamp;
 	} else {
@@ -33,7 +36,7 @@ function H5up_done(okcount, errcnt) {
 	}
 
 	if (okcount) {
-		let pdat = new FormData();
+		const pdat = new FormData();
 		pdat.append('album', h5u_albSel.value);
 		fetch('notifyupload.php', {method: 'POST', body: pdat})
 		.then((resp) => resp.text())
@@ -52,7 +55,7 @@ function H5up_done(okcount, errcnt) {
 /* encapsulate the entire upload engine in a function */
 (function(w, URL, FLDS) {
 
-	var totProgressDiv,
+	let totProgressDiv,
 		totProgressDivW,
 		progressDiv,
 		qCountSpan,
@@ -109,7 +112,7 @@ function H5up_done(okcount, errcnt) {
 
 	// file selection
 	function FileSelectHandler(e) {
-		var files, i, f;
+		let f;
 
 		// here is a good spot to get the tot progress div width
 		totProgressDivW = totProgressDiv.offsetWidth;
@@ -126,10 +129,10 @@ function H5up_done(okcount, errcnt) {
 		if (allDone) allDone = total2do = totalDone = 0;
 
 		// fetch FileList object
-		files = e.target.files || e.dataTransfer.files;
+		const files = e.target.files || e.dataTransfer.files;
 
 		// process all File objects
-		for (i = 0; (f = files[i]); i++) {
+		for (let i = 0; (f = files[i]); i++) {
 			total2do += f.size;
 			upQueue.push(f);
 			qCountSpan.innerHTML = upQueue.length;
@@ -152,8 +155,8 @@ function H5up_done(okcount, errcnt) {
 			if ((! --inPrg) && (!upQueue.length)) { _endUp(); }
 		}
 		if (!qStopt && upQueue.length && (!maxXfer || inPrg < maxXfer)) {
-			var nxf = upQueue.shift();
-			var ufo = new UpldFileObj(nxf);			//console.log(ufo);
+			const nxf = upQueue.shift();
+			new UpldFileObj(nxf);
 			inPrg++;
 			qCountSpan.innerHTML = upQueue.length;
 		}
@@ -165,10 +168,10 @@ function H5up_done(okcount, errcnt) {
 
 	// progress bar object
 	function ProgressBar(fileObj, sclass) {
-		var $ = this;
+		const $ = this;
 		
 		$.show = function(percent) {
-			var p = Math.floor($.pb.offsetWidth * percent);
+			const p = Math.floor($.pb.offsetWidth * percent);
 			$.pb.style.backgroundPosition = p + "px 0";
 			if (percent === 1) {
 				$.pb.innerHTML = $.fObj.fileName;
@@ -204,15 +207,15 @@ function H5up_done(okcount, errcnt) {
 		if (!totProgressDiv) return;
 		if (adsz < 0) return;
 		totalDone += adsz;
-		var p = Math.floor(totProgressDivW * totalDone / total2do);
+		const p = Math.floor(totProgressDivW * totalDone / total2do);
 		totProgressDiv.style.backgroundPosition = p + "px 0";
 	}
 
 	function getForm () {
-		var frm={}, key, fld;
-		for (key in FLDS) {
-			fld = FLDS[key];
-			var elm = $id(fld);
+		const frm = {};
+		for (const key in FLDS) {
+			const fld = FLDS[key];
+			const elm = $id(fld);
 			if (elm) {
 				switch (elm.type) {
 				case 'checkbox':
@@ -228,14 +231,14 @@ function H5up_done(okcount, errcnt) {
 	}
 
 	function addData (frmd, data) {
-		for (var key in data) {
+		for (const key in data) {
 			frmd.append(key, data[key]);
 		}
 	}
 
 	// object for a file upload with chunking support
-	function UpldFileObj(file) {
-		var $ = this, key, query;
+	function UpldFileObj (file) {
+		const $ = this;
 		$.upFile = file;
 		$.fileName = file.fileName || file.name;
 		$.size = file.size;
@@ -253,9 +256,9 @@ function H5up_done(okcount, errcnt) {
 		$.upForm = getForm();
 		$.xhr = new XMLHttpRequest();
 
-		var slfunc = ($.upFile.slice ? 'slice' : ($.upFile.mozSlice ? 'mozSlice' : ($.upFile.webkitSlice ? 'webkitSlice' : 'slice')));
+		const slfunc = ($.upFile.slice ? 'slice' : ($.upFile.mozSlice ? 'mozSlice' : ($.upFile.webkitSlice ? 'webkitSlice' : 'slice')));
 
-		var endup = function(all) {
+		const endup = function(all) {
 			if ($.xhr) {
 				$.xhr.upload.onprogress = null;
 				$.xhr.onabort = null;
@@ -271,12 +274,12 @@ function H5up_done(okcount, errcnt) {
 			NextInQueue(true,'ufo');
 		};
 
-		var fDat = function() {
+		const fDat = function() {
 			$.fData = new FormData();
 			addData($.fData, js_vars.fup_payload);
 		};
 
-		var state = function() {
+		const state = function() {
 			fDat();
 			switch ($.upState) {
 				case '':
@@ -293,7 +296,7 @@ function H5up_done(okcount, errcnt) {
 			$.xhr.send($.fData);
 		};
 
-		var cstate = function() {
+		const cstate = function() {
 			fDat();
 			switch ($.upState) {
 				case '':
@@ -336,12 +339,11 @@ function H5up_done(okcount, errcnt) {
 			$.xhr.send($.fData);
 		};
 
-		var cb = {
+		const cb = {
 			prog: function(e) {
 					if (!e.lengthComputable) return;
-					var loded = Math.round(e.loaded / e.total * $.actSize);
-					if ($.upState == 'chnk' && $.chnkNum) {		//console.log($.actSize,loded,e);
-						//var loded = $.loaded;
+					let loded = Math.round(e.loaded / e.total * $.actSize);
+					if ($.upState == 'chnk' && $.chnkNum) {
 						$.pBar.show(($.startByte + loded) / $.size);
 						UpdateTotalProgress(loded - $.lastsz);
 						$.lastsz = loded;
@@ -390,7 +392,7 @@ function H5up_done(okcount, errcnt) {
 
 		$.abort = function(ua) {
 			if ($.xhr) {
-				var xrs = $.xhr.readyState;
+				const xrs = $.xhr.readyState;
 				if (xrs < 4 && xrs !== 0) {
 					$.xhr.abort();
 				} else {
@@ -405,8 +407,8 @@ function H5up_done(okcount, errcnt) {
 		// put up the progress bar
 		$.pBar = new ProgressBar($, $.doChnk ? 'chunked' : '');
 
-		var errM = '';
-		var dotParts = file.name.split('.');
+		let errM = '';
+		const dotParts = file.name.split('.');
 		if (dotParts.length == 1 || (typeof(js_vars.allowed_file_types) == 'object' && js_vars.allowed_file_types.indexOf(dotParts.pop().toLowerCase()) < 0)) {
 			errM = '<img src="' + js_vars.H5uPath + 'css/info.png" class="infog" onclick="showAllowedExts();" /> ' + js_vars.h5uM.type_err;
 		} else if (file.size > js_vars.maxfilesize) {
@@ -435,9 +437,9 @@ function H5up_done(okcount, errcnt) {
 	}
 
 	function _setup() {
-		var fileselect = $id('upload_field'),
-			filedrag = $id('dropArea'),
-			xhr;
+		const fileselect = $id('upload_field'),
+			filedrag = $id('dropArea');
+		let	xhr;
 
 		if (w.File && w.FileList) {
 			qCountSpan = $id('qcount');
@@ -491,7 +493,7 @@ function showAllowedExts() {
 }
 
 function shide_titlrow(elem) {
-	var targ = $id('titlrow');
+	const targ = $id('titlrow');
 	elem.checked ? targ.style.display = 'none' : targ.style.display = 'table-row';
 }
 
